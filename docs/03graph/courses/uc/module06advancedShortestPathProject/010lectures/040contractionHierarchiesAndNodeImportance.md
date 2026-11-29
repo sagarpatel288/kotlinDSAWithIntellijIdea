@@ -1059,7 +1059,7 @@ $$
 
 ---
 
-# Insights
+# Recap with Insights
 
 * Witness path does not go through the candidate vertex.
 * Ranks do not necessarily indicate the sequence of vertices we visit in the graph.
@@ -1072,6 +1072,25 @@ $$
 * The search algorithm runs on the augmented graph.
 * The search moves only upwards towards higher-ranked vertices, and skips the lower-ranked vertices.
 * That's how and that's why our search gets the better (higher) speed (performance).
+
+---
+
+# Query
+
+* We run bidirectional Dijkstra on the augmented graph.
+* What does Dijkstra's algorithm do?
+* Find the shortest distance from one source to every reachable vertex. 
+* It uses a priority queue that always extracts the vertex with the smallest tentative distance.
+* We adopt this idea.
+* But instead of distance of all the vertices from a single source, we use:
+* One source `s` and one target `t` per query.
+* And instead of searching the entire graph, each search moves upwards towards the higher-ranked vertices.
+* We maintain some information.
+* `distF`: How far have we traveled forward from the source?
+* `distB`: How far have we traveled backward from the target?
+* `procF`: Which vertices have the forward search finished with?
+* `procB`: Which vertices have the backward search finished with?
+* `estimate`: What is the best complete source-to-target route found so far?
 
 ---
 
