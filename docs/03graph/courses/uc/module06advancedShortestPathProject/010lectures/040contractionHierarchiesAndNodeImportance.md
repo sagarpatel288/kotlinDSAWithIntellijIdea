@@ -70,6 +70,8 @@
 
 ![100contractionExample02.webp](../../../../../../assets/images/03graph/courses/uc/module06advancedShortestPathProject/part03ContractionHierarchies/100contractionExample02.webp)
 
+![180contractionAndImportance.webp](../../../../../../assets/images/03graph/courses/uc/module06advancedShortestPathProject/part03ContractionHierarchies/180contractionAndImportance.webp)
+
 * Suppose that we receive a huge road network.
 * We want to preprocess and prepare the graph in advance for the shortest path queries.
 * But we don't know the future source and the future target yet.
@@ -82,18 +84,29 @@
 * It does not destroy the existing edges and connections.
 * It adds more edges, and we call them shortcuts.
 * Shortcuts preserve the existing connections.
+* However, we separate original graph and the modification.
 * For example, suppose we contract (hide, bypass) a vertex, `v`.
-* And notice that contracting a vertex does not mean that we completely forget about the vertex.
-* We need to ensure that we preserve all the paths (routes) that go through `v`.
+* Contracting a vertex does not mean that we completely forget about the vertex.
+* Contracting a vertex marks the vertex as contracted in the active graph.
+* It is like marking a todo item as done.
+* Once we contract a vertex in the original graph, it is gone from the active graph.
+* And it changes the structure of the active graph.
+* And if we add a shortcut, we add it to the modified graph.
+* We call it an augmented graph.
+* It contains all the original vertices and edges of the original graph + shortcuts.
+* Now, we need to ensure that we preserve all the paths (routes) that go through `v`.
+* We don't want to break the connections.
 * Maybe, there are already a few existing paths.
 * Maybe, we need to build (add) a few shortcuts to preserve the existing connections.
-* We perform a witness search to decide whether we need to add shortcuts or not, and how many.
+* To check that, we perform a witness search on the active graph to decide whether we need to add shortcuts or not, and how many.
 * If we find that a path already exists that does not go through the candidate vertex, and it does not cost more than the path that goes through the vertex, then we avoid creating unnecessary shortcuts.
 * We call such a path a witness path.
 * The cost of the witness path is no more than the cost of the path that goes through the candidate vertex.
 * And the process to find a witness path is called the witness search.
 * It is like we get the candidate vertex for the contraction.
 * But before contracting the vertex, we calculate the need and cost of contracting it.
+* It helps us decide the importance of the vertex, and the impact (consequences) of contracting the vertex.
+* We can think of it like how much the candidate vertex is expensive to contract.
 * Such as neighbors (incoming and outgoing edges), and routes passing through it.
 * Because if there are more routes passing through it, it means that the dependency of the vertex is more.
 * In other words, more neighbors depend on this vertex.
@@ -171,6 +184,20 @@
 * Notice that ranks do not strictly represent the sequence of vertices we visit in the graph.
 * Ranks are more like labels, where each label indicates importance.
 * Ranks are associated with the position in the contraction sequence, not the position in the graph.
+* We might recalculate the importance of the candidate vertex, before we contract it.
+* But once we contract the vertex, the "importance" property (parameter, variable) is gone, and it gets the "rank" property.
+  * Importance score of the uncontracted vertex can be changed.
+  * Importance score of the candidate vertex might be recalculated.
+  * Importance score of the contracted vertex cannot be changed later.
+  * Because once we contract the vertex, it is no more a part of the active graph.
+  * We don't get the contracted vertex in the active graph again during the contraction hierarchy.
+* Once we contract the vertex, it is gone from the active graph with its attached rank.
+* Once a vertex gets a rank, it is fixed.
+* Because we don't get the same vertex again in the active graph.
+* But as discussed earlier, contracting a vertex can change the importance of other vertices.
+  * It does not change importance or rank of already contracted vertices.
+  * It can change the importance and consequently (as a result), the rank of the uncontracted vertices. 
+* Because contracting a vertex can change the structure of the active graph.
 * The augmented graph will have all the original edges, connections, contracted vertices, incidents, and additionally, shortcuts.
 * We also record the order in which we contract the vertices (Node Order).
 * And we also record the rank of each vertex.
@@ -1061,6 +1088,8 @@ $$
 
 # Recap with Insights
 
+* We remove (avoid, hide, delete, bypass) the contracted vertex from the active graph.
+* Witness search happens on the current active graph.
 * Witness path does not go through the candidate vertex.
 * Ranks do not necessarily indicate the sequence of vertices we visit in the graph.
 * Ranks follow contraction. 
@@ -1149,6 +1178,22 @@ while either search still has work:
 * We stop according to the defined stop condition/s.
 * We return the shortest-known path.
 * Unpack the shortest-known path recursively to get the actual path from the shortcuts.
+
+---
+
+**Contraction can change the importance**
+
+* How many shortcuts do we need to add if we contract the vertex?
+* How many existing edges do we remove if we contract the vertex?
+* How many new edges (shortcuts) do we add if we contract the vertex?
+  * required shortcuts - incident edges
+  * The smaller the value, the better the contraction hierarchy.
+* How many already contracted-vertices does this candidate vertex have?
+* How many neighbors depend on the candidate vertex?
+  * Fewer the neighbors (dependency), the fewer the shortcuts we need to add.
+  * Every time we contract a vertex, it may change the value of the neighbors.
+* How expensive would the witness search be?
+* 
 
 ---
 
