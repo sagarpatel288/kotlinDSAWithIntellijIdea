@@ -1087,9 +1087,20 @@ $$
 * And instead of searching the entire graph, each search moves upwards towards the higher-ranked vertices.
 * We maintain some information.
 * `distF`: How far have we traveled forward from the source?
+  * The best (shortest) known distance from the source to a particular vertex.
 * `distB`: How far have we traveled backward from the target?
+  * The best (shortest) known distance from the target to a particular vertex.
 * `procF`: Which vertices have the forward search finished with?
+  * The vertices that we have explored (and hence, finished) from the forward search.
+  * In simple words, we have extracted this vertex.
+  * And hence, we have its final shortest distance from the source.
+  * It cannot be any shorter than this.
+  * That's what it means when we say we have finished a particular vertex from the forward search.
 * `procB`: Which vertices have the backward search finished with?
+  * The vertices that we have explored (and hence, finished) from the backward search.
+  * Similar to `procF`, when we extract a particular vertex, we have its final shortest distance from the target.
+  * It cannot be any shorter than that.
+  * Extracting a vertex means we are done with that vertex in Dijkstra or Bidirectional Dijkstra.
 * `estimate`: What is the best complete source-to-target route found so far?
 
 ---
