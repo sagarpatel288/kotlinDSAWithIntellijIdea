@@ -1148,6 +1148,7 @@ while either search still has work:
 * We maintain the shortest-known path.
 * We stop according to the defined stop condition/s.
 * We return the shortest-known path.
+* Unpack the shortest-known path recursively to get the actual path from the shortcuts.
 
 ---
 
