@@ -1103,6 +1103,52 @@ $$
   * Extracting a vertex means we are done with that vertex in Dijkstra or Bidirectional Dijkstra.
 * `estimate`: What is the best complete source-to-target route found so far?
 
+**Pseudocode**
+
+```kotlin
+
+while either search still has work:
+
+    if forward queue has a vertex:
+        extract its minimum-distance vertex
+        if its distance <= estimate:
+            process it
+            possibly improve estimate
+
+    if backward queue has a vertex:
+        extract its minimum-distance vertex
+        if its distance <= estimate:
+            process it
+            possibly improve estimate
+
+```
+
+**Recap of preprocessing and query**
+
+**Preprocessing:**
+
+* Importance to each vertex.
+* Contraction based on the importance.
+  * Shortcuts based on the contraction, witness search, and witness path.
+  * Shortcuts preserve the shortest-paths.
+* Rank based on the position in the contraction sequence.
+* The lower the importance, the earlier the contraction, the lower the rank.
+* The higher the importance, later the contraction, the higher the rank.
+* This pattern produces a hierarchy:
+* The shortest path is presented as an upward-then-downward path.
+* Each search (Forward and Backward) moves upwards towards the higher-ranked vertex/vertices.
+
+**Query:**
+
+* We receive a source `s` and a target `t`.
+* We define the stop condition/s.
+* We start the forward upward search from `s`.
+* We start the backward upward search from `t`, using the reversed-graph.
+* We find the complete route (path).
+* We maintain the shortest-known path.
+* We stop according to the defined stop condition/s.
+* We return the shortest-known path.
+
 ---
 
 * Audit this document. What am I missing? Answer the unanswered, incomplete, or wrong answered questions. What needs to correct? Justify with my explanation preferences.
