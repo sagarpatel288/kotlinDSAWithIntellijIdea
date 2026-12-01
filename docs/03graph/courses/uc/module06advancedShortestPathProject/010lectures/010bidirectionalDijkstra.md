@@ -501,6 +501,22 @@ for ((to, weight) in edges) {
 
 ---
 
+![065bidirectionalDijkstraOrder.webp](../../../../../../assets/images/03graph/courses/uc/module06advancedShortestPathProject/part01BidirectionalDijkstra/065bidirectionalDijkstraOrder.webp)
+
+* Notice that getting the first commonly processed vertex by each search does not give the one and final shortest path.
+* It is possible that we might get a better, a shorter path later.
+* This is because a vertex that does not provide the shortest path might be processed by each search first, before the vertex that provides the shortest path.
+* This is because a vertex that does not provide the shortest path, might be equally distanced (far away) from each search.
+* Hence, it will be processed first by each search.
+* But a vertex that forms the shortest path might be closer to one search but far away from another.
+* And in that case, the other search will process the vertex later.
+* This is the reason we do not stop as soon as we find a commonly processed vertex by each search.
+* If we stop as soon as we find a commonly processed vertex by each search, it would mean that we stop as soon as we find a complete path.
+* But there can be many complete paths, and one of them can be shorter than the one that we find earlier.
+* Hence, we stop only when we find that there can be no better, shorter path than the currently stored global shortest path.
+
+---
+
 * Also, we know that the forward search and the backward search do not run simultaneously.
 * So, how does that work?
 * As we know that Dijkstra's algorithm is a greedy algorithm, we always look for the `minimum`.
