@@ -150,6 +150,11 @@
 * Adding more shortcuts means adding more edges.
 * Having more edges means having a higher processing and calculation time.
 * So, we prefer a smaller value for the $sc(v)$.
+* We can think of it in terms of the importance, too.
+* If many paths go through `v`, it means that `v` is important for many paths.
+* It means that the higher the value of `sc`, the more the vertex is important.
+* And we contract more important vertices later.
+* It means that we prefer a smaller value of `sc`.
 * The level (depth) of the vertex `v` is $L(v)$, and it represents the reachability of the vertex `v`.
 * $L(v)$ represents (answers) the maximum time (upper bound) we may need to reach the vertex `v`.
 * The importance of a vertex `v` $I(v)$ is the sum of these four values:
