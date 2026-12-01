@@ -171,8 +171,15 @@
 * Recalculate the importance after the contraction.
 * Compare its updated importance with the current `min` of the priority queue.
 * If it is still the least important, contract it.
-* Otherwise, put it back to the priority queue with its updated importance.
-* Repeat until we contract all the vertices.
+* Otherwise, we put it back to the priority queue with its updated importance.
+* We extract the `min` from the priority queue, and recalculate its importance.
+* If it is still the least important, we contract it.
+* Otherwise, we put it back to the priority queue with its updated importance.
+* It may seem that this process can continue infinitely without contracting any vertex.
+* But at some point, at most, we might recalculate the importance of all the vertices in the priority queue.
+* And after that, the importance of any vertex cannot be changed without actually contracting a vertex.
+* So it is a definite surety that we come to the point when we actually get some vertex to contract.
+* We repeat this process until we contract all the vertices.
 * The order in which we contract the vertices is called, **Node Order**.
 * The position of the vertex in this Node Order is the **Rank of the vertex**.
 * The rank order (sequence) starts from the smallest value, (e.g., 1) and keeps increasing gradually.
