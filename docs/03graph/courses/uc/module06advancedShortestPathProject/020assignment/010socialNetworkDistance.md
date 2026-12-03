@@ -311,6 +311,26 @@ Array(totalVertices) { mutableListOf<Edge>() }
 
 ---
 
+**Input reading and parsing**
+
+* When we use `readln().split`, it **creates** strings for each line.
+* And a string is a custom object!
+* It uses `byte[]` to hold characters.
+* Just like an array list is a wrapper of `object[]`.
+* For the input like `from, to, weight`, `split` creates 3 strings.
+* And then we apply `.map { it.toInt() }` which creates an array list with up to 3 boxed `Integer`s.
+* Because a map produces a `List<Int>`, and a list can only hold objects!
+* So, each `Int` gets wrapped in an `Integer` object!
+* That is about 12-14 objects per line!
+* The garbage collector has to pause and work several times.
+* Whereas for the byte reader, one 64 KB buffer is reused for the whole file!
+* So, there is nothing to collect!
+* The `Split` version is about 10-18x times slower than the byte reader.
+* The `BufferedReader + StringTokenizer` also creates a string for each line, and a string for each token.
+* The `BufferedReader + StringTokenizer` is around 3x slower than the byte reader.
+
+---
+
 * Each edge holds the reference of the next edge.
 * And we have two graphs: Original and reversed.
 * So, it will be like:
