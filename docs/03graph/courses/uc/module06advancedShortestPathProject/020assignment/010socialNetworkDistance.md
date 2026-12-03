@@ -207,8 +207,31 @@ flowchart TB
 * Not a fixed source and a fixed target.
 * We can get different sources and targets.
 
+---
+
+* `n` up to 1,000,000 vertices
+* `m` up to 6,000,000 edges
+* `q` up to 1,000 queries, where each query can have a different source and the target
+* Cost of Dijkstra's per query: `(V + E) log V` = `(n + m) log n` $\approx {7 * 10^6} * 20 \approx 14 * {10^8}$!
+* For `q = 1,000`, Total cost becomes: $\approx 10^{11}$!
+
+---
+
+* The Dijkstra's algorithm grows the radius, and explores many unnecessary paths.
+* The optimization: Bidirectional Dijkstra
+
+---
+
 > [!Tip]
 > Bidirectional Dijkstra
+
+---
+
+* Dijkstra: $b^{d} \approx 10^{12}$
+* Six degrees of separation: If `b = 100`, `d = 6`; then: $2 * b^{\frac{d}{2}}$
+* Bidirectional Dijkstra: $\approx 2 * 100^{3} = 2 * 10^{6}$ 
+
+---
 
 * How do we perform the backward search?
 * Our graph is a directed graph.
@@ -241,12 +264,53 @@ Array(totalVertices) { mutableListOf<Edge>() }
 ```
 
 * Where each vertex can store multiple edges.
-* But when we have millions of edge objects, we need to think different.
+* A custom object requires a header that occupies 12 bytes, even when the object is empty.
+* Our custom object `Edge` holds (to: Int, weight: Int).
+* Each `Int` occupies 4 bytes, making it a total of 8 bytes.
+* For each custom `Edge` object, it becomes a total of 12 + 8 = 20 bytes.
+* HotSpot puts each object at an address that is a multiple of 8 bytes.
+* That is to keep the memory access simple, and fast.
+* And it also makes compressed references (4 bytes) possible.
+* So, 20 bytes becomes 24 bytes to support the "multiple of 8 bytes" and "compressed reference".
+* We store it in an array list, whose reference takes around 4 bytes.
+* That makes it 24 + 4 = 28 bytes.
+* Each array list holds a few empty slots to grow by 1.5x when it fills up.
+* Now the total becomes around 30 bytes per edge.
+* With 6M edges, it becomes around 180 MB.
+* We also have vertices.
+* And an array list is also an object itself.
+* So, it also takes 24 bytes.
+* Each array list holds a plain array.
+* An array list is a small wrapper object around the ordinary array.
+* We call the ordinary array a backing array.
+* It holds: 16 bytes.
+* Each array slot holds: 4 bytes (For `Int`).
+* So an array of capacity 10 costs: 16 + (10 * 4) = 56 bytes.
+* For 50-90 bytes per vertex.
+* For 1M vertices, it becomes roughly 50-90 MB.
+* 180 MB + 70 MB = 250 MB per direction.
+* For two directions, it becomes around 500 MB.
+* And each of the million lists adds its own overhead.
+* With 6M edges, two directions, and 1M lists, it becomes roughly half a gigabyte of small, scattered (non-contiguous) objects.
+* That means slow allocation, heavy garbage collection, and poor cache use.
+* So, when we have millions of edge objects, we need to think different.
 
 > [!Tip]
 > We will use **forward-star adjacency lists**, implemented **with primitive arrays**.
 
 * Instead of storing all the edges of a vertex, and having a list of all the vertices in this way, we separate things.
+* Instead of using custom objects, we use primitive `Int`.
+* 5 `IntArray` of `m` plus 2 `IntArray` of `n`, with no header (12 bytes) and padding (that requires multiple of 8 bytes).
+* (5 * 6M * 4 bytes) + (2 * 1M * 4 bytes)  $\approx 128 MB$ for both directions!
+* That is about 4x less memory!
+* and the garbage collector sees 7 large arrays instead of about 14M (7 * 2) small objects!
+* The collector has to trace each live object.
+* Whereas seven big primitive arrays contain no references.
+* So, there is almost nothing to trace inside them!
+* Cache use: Arrays are contiguous!
+
+---
+
 * Each edge holds the reference of the next edge.
 * And we have two graphs: Original and reversed.
 * So, it will be like:
@@ -269,19 +333,107 @@ headR[v] -> original incoming edges
 
 * Breakdown:
 
-|  Array  |                        Purpose                        |
-|:-------:|:-----------------------------------------------------:|
-|  headF  |    Index of the first outgoing edge of each vertex    |
-|   toF   |           Destination of each original edge           |
-| weightF |             Weight of each original edge              |
-|  nextF  | Index of the next edge in the outgoing adjacency list |
-|  headR  |    Index of the first reversed edge of each vertex    |
-|   toR   |           Destination in the reversed graph           |
-| weightR |             Weight of each reversed edge              |
-|  nextR  | Index of the next edge in the reversed adjacency list |
+|  Array  | input           | output                                          |                               Purpose                               |
+|:-------:|-----------------|-------------------------------------------------|:-------------------------------------------------------------------:|
+|  headF  | fromVertexIndex | edgeIndex                                       |         Edge index of the first outgoing edge of the vertex         |
+|   toF   | edgeIndex       | Destination vertex index                        |                       Destination of the edge                       |
+| weightF | edgeIndex       | Weight of the edge                              |                         Weight of the edge                          |
+|  nextF  | edgeIndex       | Next edge (Edge index) of the `fromVertexIndex` |            Index of the next outgoing edge of the vertex            |
+|  headR  | fromVertexIndex | edgeIndex                                       |         Edge index of the first reversed edge of the vertex         |
+|   toR   | edgeIndex       | Destination vertex index                        |                  Destination in the reversed graph                  |
+| weightR | edgeIndex       | Weight of the edge                              |                     Weight of the reversed edge                     |
+|  nextR  | edgeIndex       | Next edge (Edge index) of the `fromVertexIndex` | Index of the next outgoing edge of the vertex in the reversed graph |
 
+
+* The benefit is to be able to use primitive `int` instead of custom object (`Edge`).
+* And when we use primitive `int` type instead of custom object, it solves memory usage problem. 
+* Also, an array is a contiguous data structure. 
+  * So, we get the benefit of better cached memory due to sparse memory locality.
+  * For more information on how an array has better benefit of cached memory, check:
+  * [questionsOnBasicDataStructures.md](../../../../../02dataStructures/courses/uc/module01BasicDataStructures/questionsOnBasicDataStructures.md)
+* 
 
 * ![Adjacency Lists vs Forward-Star Graph Storage-1 - 01.webp](../../../../../../assets/images/03graph/courses/uc/module06advancedShortestPathProject/part04Assignment/01socialNetworkDistance/010Adjacency%20Lists%20vs%20Forward-Star%20Graph%20Storage-1%20-%2001.webp)
 
 * ![Parallel Arrays vs. Adjacency Lists Infographic-2.webp](../../../../../../assets/images/03graph/courses/uc/module06advancedShortestPathProject/part04Assignment/01socialNetworkDistance/020Parallel%20Arrays%20vs.%20Adjacency%20Lists%20Infographic-2.webp)
 
+
+* How do we build these arrays?
+  * Based on the input and input order.
+* Input gives:
+  * from, to, weight
+  * Based on this order and value, each vertex and edge gets an index.
+* The insertion logic follows:
+
+```kotlin
+
+fun addEdge(from: Int, to: Int, weight: Long) {
+  require(from in 0 until vertexCount)
+  require(to in 0 until vertexCount)
+  require(weight >= 0)
+  require(edgeIndex < edgeCapacity)
+
+  // Link this edge to the previous first edge.
+  nextF[edgeIndex] = headF[from]
+
+  // Make this edge the new first edge.
+  headF[from] = edgeIndex
+
+  // Store this edge's information.
+  toF[edgeIndex] = to
+  weightF[edgeIndex] = weight  
+    
+  // Reserve the next edge index.
+  edgeIndex++
+}
+
+```
+
+* For example, initially, `headF[0] = -1`.
+* Now, we insert the first edge (Edge `0`):
+
+```markdown
+
+Edge index: 0
+From: A (The vertex A gets the index `0`)
+To: D (The vertex D gets the index `1`)
+Weight: 7 (The edge A → D gets the value `7` of this edge index, which is `0`.
+
+```  
+
+* And the code:
+
+```kotlin
+
+nextF[0] = headF[0] // -1
+// headF[0] = The outgoing edge of vertex index `0` is edge index `0`.
+// Vertex index `0` = A; and edge index `0` = A → D
+headF[0] = 0
+```
+
+---
+
+* The next edge is:
+
+```markdown
+
+Edge index: 1
+From: A (Vertex index)
+To: B (Destination vertex index)
+Weight: 4 (Weight of the edge at this edge index)
+
+```
+
+* And the code:
+
+```kotlin
+
+// Recall the last value of `headF[0]`. It is `0`.
+nextF[1] = headF[0] 
+headF[0] = 1
+
+```
+
+---
+
+* How do we use these arrays?
