@@ -331,6 +331,468 @@ Array(totalVertices) { mutableListOf<Edge>() }
 
 ---
 
+**Packing (distance, vertex) into one number**
+
+* The distance goes in the high (large, major) bits, and the vertex in the low bits.
+* For example, in a hotel, a room number 1204 means floor 12, room 04.
+* One number carries two facts, two information.
+* How do we decode these two facts? 
+* Floor: 1204 / 100 = 12
+* Room on that floor: 1204 mod 100 = 04
+* This structure also sorts the information.
+* For example, if we sort room numbers, every room on the floor 3 comes before any room on the floor 4, because the floor sits in the "more important" digits (place).
+* However, this works only because each floor has fewer than 100 rooms.
+* So the room part never spills into the floor part.
+* We have done something similar at:
+  * [060longestCommonSubstring03.kt](../../../../../../src/courses/uc/course02dataStructures/module04hashTables/060longestCommonSubstring03.kt)
+
+|                    Hotel                   |                  Heap key                 |
+|:------------------------------------------:|:-----------------------------------------:|
+| Floor                                      | distance (what we sort by)                |
+| Room on the floor                          | vertex (what we need back afterwards)     |
+| "× 100", making space for 2 decimal digits | shl 20, making space for 20 binary digits |
+| ÷ 100                                      | ushr 20                                   |
+| mod 100                                    | and 0xFFFFF                               |
+| "fewer than 100 rooms per floor"           | vertex < 2²⁰ = 1,048,576                  |
+
+
+* In decimal, we can write it as `key = distance * 1,000,000 + vertex`.
+* For example, distance 37 and vertex 4,215 give the key 37,004,215.
+* The bit version is the same idea using a power of 2 instead of a power of 10, because shifts and masks are single, very cheap CPU instructions.
+
+---
+
+* In a normal Bidirectional Dijkstra, we store a pair of distance (Long) and vertex (Int).
+  * Reference: [010bidirectionalDijkstraUndirected.kt](../../../../../../src/courses/uc/course03algorithmsOngraph/module06advancedShortestPathProject/part01concepts/010bidirectionalDijkstraUndirected.kt)
+* But a pair is a custom object, and here, we can have millions of vertices.
+* And each pair is about 3 objects.
+* The pair itself, and the `Long` and `Int` inside it get boxed as well.
+* So, instead of creating separate `Long` and `Int`, we pack both values into one `Long`.
+* One primitive value per entry that: 
+  * (1) holds both numbers (distance and vertex), 
+  * (2) Can be split back apart exactly,
+  * (3) Sorts by distance just by comparing the values.
+
+**The operators**
+
+```markdown
+
+`shl` = shift left
+
+`shl 20` = shift left by 20 bits
+
+```
+
+* This moves every bit 20 places left and fills the right with zeros.
+* It is the same as multiplying by $2^{20} = 1,048,576$.
+* It leaves 20 empty slots at the bottom. 
+* This is like adding two zeros to 12 to get 1200 in our hotel floor + room example we mentioned above.
+
+---
+
+* A Kotlin `Long` contains 64 bits.
+* Imagine one long box:
+
+```markdown
+
+┌──────────────────────────────────────────────────────────────────┐
+│                         64 bit slots                             │
+└──────────────────────────────────────────────────────────────────┘
+
+```
+
+* We can divide it into two halves:
+
+```markdown
+
+┌────────────────────────────────┬────────────────────────────────┐
+│        upper 32 bits           │         lower 32 bits          │
+├────────────────────────────────┼────────────────────────────────┤
+│ 31 30 29 ...                 0 │ 31 30 29 ...                 0 │
+└────────────────────────────────┴────────────────────────────────┘
+
+```
+
+* Now, we have two compartments.
+* Think of it like having a suitcase that has two compartments: 
+
+```markdown
+
+64-bit suitcase
+
+| Left Compartment | Right Compartment |
+|:----------------:|:-----------------:|
+|      32 bits     |      32 bits      |
+
+```
+
+| Left Compartment | Right Compartment |
+|------------------|-------------------|
+| 32 bits          | 32 bits           |
+
+
+* We want:
+
+```markdown
+
+left compartment = distance
+right compartment = vertex
+
+```
+
+* Therefore:
+
+```markdown
+
+|    Distance   |     Vertex    |
+|:-------------:|:-------------:|
+| Upper 32 bits | Lower 32 bits |
+
+```
+
+
+| Distance      | Vertex        |
+|---------------|---------------|
+| Upper 32 bits | Lower 32 bits |
+
+
+* This is what we are trying to achieve.
+* To fit both the distance and the vertex value into one `Long`.
+
+---
+
+**Why is it possible?**
+
+* The vertex fits in 20 bits.
+  * Vertices are 0..999,999 and $2^{20} = 1,048,576 > 999,999$.
+  * But if we had `n = 2,000,000`, we would have used `21` bits.
+* The distance fits in the remaining bits.
+  * A `Long` has 63 usable bits for non-negative values, leaving 63-20 = 43 bits for distance.
+  * Our largest pushed distance is about $10^9 < 2^{30}$.
+  * So, it uses at most 30 + 20 = 50 bits.
+* The key stays non-negative.
+  * Because it never reaches bit 63 (the sign bit).
+
+---
+
+**How does it work?**
+
+```kotlin
+
+value shl count // Move the binary bits of `value` to the left by `count` positions.
+
+```
+
+* For example, suppose `value = 5`.
+* The binary representation of `5` is: `0101`.
+* Now:
+
+```kotlin
+
+5 shl 4 // Move every bit four positions to the left.
+
+```
+
+* Before:
+
+```markdown
+
+0000 0101
+
+```
+
+* After:
+
+```markdown
+
+0101 0000
+
+```
+
+* Notice what happened.
+* **We created four empty zero bits on the right**.
+
+```markdown
+
+0101 0000
+     ↑↑↑↑
+     empty space
+
+```
+
+* Mathematically:
+
+```markdown
+
+5 = 5
+
+5 shl 4
+= 5 × 2^4
+= 5 × 16
+= 80
+
+```
+
+* So:
+
+```kotlin
+
+x shl n // It is generally equivalent to: x * 2^n when overflow/sign issues do not interfere.
+
+```
+
+* When we move a value to the left, we get:
+
+| Distance at the left side | Empty / Zero reserved space for the vertex |
+|---------------------------|--------------------------------------------|
+
+```markdown
+
+┌────────────────────────────────┬────────────────────────────────┐
+│             Distance           │         EMPTY / ZERO           │
+└────────────────────────────────┴────────────────────────────────┘
+
+```
+
+* And then, we can fill the empty/zero/reserved space for the vertex value.
+
+---
+
+* `shl` opens empty slots and `or` fills them.
+* Decoding: 
+  * Shift right to see the floor, mask to see the room.
+  * `ushr  20` and `and 0xFFFFF`.
+
+---
+
+```markdown
+
+`or` = bitwise OR that we write as `|` or by using the `or`
+
+key = (distance << 20) | vertex
+
+key = distance shl 20 or vertex
+
+```
+
+* For each bit position, the result is 1 if either input has a 1 there.
+* For example:
+
+```markdown
+
+0101
+OR
+0011
+----
+0111
+
+```
+
+---
+
+**The mask: 0xFFFFF**
+
+* A bit is the smallest unit in the binary.
+* We represent it either as `0` or as `1`.
+* `0x` means the number is written in hexadecimal (base 16).
+* Each hex digit stands for exactly 4 bits.
+* `F` is the largest hex digit (15), which is `1111` in binary.
+* So, five `F`s are `5 * 4 = 20 bits.
+* And all the bits are `1`.
+
+```markdown
+
+0xFFFFF = 1111 1111 1111 1111 1111   (binary)
+        = 1,048,575                    (decimal)
+        = 2^20 − 1
+
+```
+
+* Any value with all its 1-bits in the low positions is called a `mask`.
+* It says: **Keep these positions**.
+* $2^{20}$ is a `1 followed by 20 zeros`.
+* And when we subtract it by `1`, it turns all the zeros into `1`.
+* This is like subtracting `1000 - 1 = 999`.
+
+---
+
+**The `and` operator: bitwise AND**
+
+```markdown
+
+0101
+AND
+0011
+----
+0001
+
+```
+
+* If both the bits are `1`, then only it results into `1`.
+* Otherwise, everything is `0`.
+* The low 20 bits (mask = 1) are copied unchanged. 
+  * That's the vertex.
+* Every bit above (mask = 0) is cleared. That removes the distance.
+* Let us understand this with an example.
+* Distance = 1234
+* Vertex = 567890
+* `1234` in hex = `4D2`
+* `567890` in hex = `8AA52` (Exactly 5 hex digits, which are 20 bits).
+* Shifting left by 20 bits is shifting by 5 hex digits. How?
+* Because one hex digit is exactly 4 bits.
+* So, 20 bits is 20/4 = 5 hex digits.
+* And shifting left by 20 bits adds five hex zeros to the end of the number.
+* For example, in decimal, multiplying by 10 adds zero at the end.
+* 42 * 10 = 420.
+* Multiplying by 1,000 = 10^3 adds three zeros: 42,000.
+* The reason is that each decimal position is worth 10 times the one to its right.
+* For example: 1, 10, 100, 1000, and so on...
+* Multiplying by 10 moves every digit one position left, and the empty position on the right side gets a zero.
+* The rule: In base b, multiplying by b^k adds k zeros at the end.
+* The same rule in binary and hex:
+* Binary (base 2): Multiplying by 2^k adds k zeros.
+  * That is what `shl k` does.
+  * `x shl k = x * 2^k`.
+* Hex (base 16): Multiplying by 16^k adds k hex zeros.
+* Now, 16 = 2^4.
+* So:
+
+$2^{20} = 2^{4 * 5} = (2^{4})^{5} = 16^{5}$.
+
+* So, `x shl 20` multiplies x by 2^20, which is the same as multiplying by 16^5. 
+* In hex, multiplying by 16^5 adds five hex zeros.
+
+```markdown
+
+x shl 20 = x * 2^20 = x * 16^5 = add 5 zeros in hex.
+
+```
+
+| Hex | Bits |   | Hex | Bits |
+|:---:|:----:|:-:|:---:|:----:|
+| 0   | 0000 |   | 8   | 1000 |
+| 1   | 0001 |   | 9   | 1001 |
+| 2   | 0010 |   | A   | 1010 |
+| 3   | 0011 |   | B   | 1011 |
+| 4   | 0100 |   | C   | 1100 |
+| 5   | 0101 |   | D   | 1101 |
+| 6   | 0110 |   | E   | 1110 |
+| 7   | 0111 |   | F   | 1111 |
+
+* So, to turn any binary number into hex, split the binary representation into groups of 4 bits from the right.
+* And replace each group with its equivalent hex digit.
+* Each group converts on its own, without affecting the others.
+* Because each group's place value is a power of 16.
+* The bits at positions 4k to 4k + 3 together make up the 16^k digit.
+* A 4-bit group is called a nibble, half of an 8-bit byte.
+* 1 byte = 8 bits.
+* Now, we apply this to our example.
+* Distance = 1234 = 0x4D2.
+* In binary, grouped in fours:
+
+```markdown
+
+0x4D2  =  0100 1101 0010
+           4    D    2
+
+```
+
+* Shift left by 4 (one group): Every bit moves 4 places left, and a new group of `0000` appears on the right:
+
+```markdown
+
+0100 1101 0010 0000   =  0x4D20
+ 4    D    2    0
+
+```
+
+* The hex digits are unchanged.
+* They just move one place left, with a 0 (zero) added.
+* Shift left by 20 (five groups):
+
+```markdown
+
+0100 1101 0010 0000 0000 0000 0000 0000   =  0x4D200000
+ 4    D    2    0    0    0    0    0
+                └──── five empty slots ────┘
+
+```
+
+* Then `or 0x8AA52` (the vertex, exactly 5 hex digits) fills those five slots:
+
+```markdown
+
+    0x4D2 00000
+or        8AA52
+  = 0x4D2 8AA52   →  distance and vertex sit side by side
+
+```
+
+* In decimal, 0x4D28AA52 - 1,294,510,674, the same key as before.
+
+---
+
+**When and why does it work?**
+
+* It only works when the shift is a multiple of 4.
+* A shift that is not a whole nibble moves the bits across group boundaries so that every hex digit changes.
+* For example:
+
+|     Shift    |   Result   | Same digits as 4D2? |
+|:------------:|:----------:|:-------------------:|
+| 0x4D2 shl 1  | 0x9A4      | ✗ all digits change |
+| 0x4D2 shl 2  | 0x1348     | ✗                   |
+| 0x4D2 shl 3  | 0x2690     | ✗                   |
+| 0x4D2 shl 4  | 0x4D20     | ✔ one zero added    |
+| 0x4D2 shl 20 | 0x4D200000 | ✔ five zeros added  |
+
+
+
+---
+
+**How do we decode?**
+
+```kotlin
+
+val distance = key ushr 20               // shift right: remove the room number, keep the floor
+val vertex   = (key and 0xFFFFF).toInt() // keep only the low 20 bits
+
+```
+
+* `0xFFFFF`, which is equivalent to `(1L shl 20) - 1)`, are 20 bits, a mask.
+* When we use it with `and` (after `and`), it clears every bit above position 20 and keeps the vertex.
+* Let us understand it with a working example.
+* distance = 5 = 101 in binary, and vertex = 3 = 11 in binary.
+
+```markdown
+
+distance shl 4   = 101 0000     (80)
+             or    000 0011     ( 3)
+key              = 101 0011     (83)
+
+```
+
+* Decoding:
+
+```markdown
+
+83 ushr 4 = 101 = 5
+
+83 and 1111 = 0011 = 3
+
+```
+
+* Another example:
+* Distance = 1234 = which is in binary = 00000000010011010010 
+* Vertex = 567890 = which is in binary = 10001010101001010010
+* `1234 shl 20` = 1234 * 1,048,576 = 1,293,942,784
+* `1,293,942,784 or 567890` → key = 1,294,510,674
+* `key ushr 20` → 1234
+* `key and 0xFFFFF` → 567890
+
+
+---
+
 * Each edge holds the reference of the next edge.
 * And we have two graphs: Original and reversed.
 * So, it will be like:

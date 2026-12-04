@@ -236,6 +236,17 @@ class LongestCommonSubstring03(private val string1: String, private val string2:
             // Both prime one and prime two are less than 2^30.
             // It means, both hashes are below 2^30 for the chosen moduli.
             // Pack hash1 into the upper 32 bits and hash2 into the lower 32 bits.
+            // For example, in a hotel, a room number 1204 means floor 12, room 04.
+            // One number carries two facts, two information.
+            // How do we decode these two facts?
+            // Floor: 1204 / 100 = 12
+            // Room on that floor: 1204 mod 100 = 04
+            // This structure also sorts the information.
+            // For example, if we sort room numbers, every room on the floor 3 comes before any room on the floor 4, because the floor sits in the "more important" digits (place).
+            // However, this works only because each floor has fewer than 100 rooms.
+            // So the room part never spills into the floor part.
+            // The bitwise operators, binary, hex, etc. are explained in more depth at:
+            // https://github.com/sagarpatel288/kotlinDSAWithIntellijIdea/blob/847cf3605591b54b5029b7e705815cde6a7c776f/docs/03graph/courses/uc/module06advancedShortestPathProject/020assignment/010socialNetworkDistance.md
             val combined = (hash1 shl 32) or hash2
             // It is impossible to have the same key for the two different strings that have two different lengths.
             hashes1[combined] = i
