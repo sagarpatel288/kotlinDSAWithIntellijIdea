@@ -183,6 +183,8 @@ flowchart TB
 
 ## Thought Process
 
+### Problem to Technical Model
+
 |           Problem statement          |       Graph terminology       |
 |:------------------------------------:|:-----------------------------:|
 | Person                               | Vertex (node)                 |
@@ -250,7 +252,9 @@ flowchart TB
   * If there is an edge, u - v, then: `d(S, u)`, `w(u, v)`, and `d(v, T)`.
 * Maintain the reference: Shortest complete path found so far: `mu`
 * `mu = minOf(mu, currentCompletePath)`
-* The stop condition: $pqF(min) + pqB(min) &ge; mu$ 
+* The stop condition: $pqF(min) + pqB(min) &ge; mu$
+
+### Huge Graph Size: Optimization
 
 > [!Caution]
 > The graph size is enormous! How do we store it?
@@ -311,7 +315,7 @@ Array(totalVertices) { mutableListOf<Edge>() }
 
 ---
 
-**Input reading and parsing**
+#### Input reading and parsing
 
 * When we use `readln().split`, it **creates** strings for each line.
 * And a string is a custom object!
@@ -331,7 +335,181 @@ Array(totalVertices) { mutableListOf<Edge>() }
 
 ---
 
-**Packing (distance, vertex) into one number**
+#### Bit Manipulation: Packing (distance, vertex) into one number
+
+##### Decimal Position and Weight
+
+* The familiar (normal, regular, conventional, daily) digit (number) system is the decimal where we use numbers like 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, etc.
+* It is the decimal representation.
+* Decimal means where the base of the number is `10`.
+* For example: `25` means: $(2 * 10^{1}) + (5 * 10^{0}) = 20 + 5 = 25$.
+* Notice that each position represents a power of `10`.
+
+---
+
+* Consider the number `583`.
+* We normally write it like:
+
+```markdown
+
+Hundreds   Tens   Ones
+   5        8      3
+
+```
+
+* Each position of a digit has a different numerical weight.
+
+| Position | Weight |
+|----------|--------|
+| Hundreds | 100    |
+| Tens     | 10     |
+| Ones     | 1      |
+
+* Notice that `ones` is the lowest position.
+* `Tens` is higher than `ones`.
+* And `Hundreds` is higher than `Tens`.
+
+**Why? How do we calculate the weight?**
+
+> [!Tip]
+> **Because the numerical weight increases as we move towards the left.**
+> For a decimal system, it increases in the multiplication of `10`.
+> That is why we say that for the decimal system, the base is `10`.
+
+```markdown
+
+Higher Position (Most significant) <----------- Lower Position (Least significant)
+
+```
+
+* Or:
+
+```markdown
+
+Higher Position (Most significant)
+
+^
+|
+|
+|
+|
+|
+
+Lowe Position (Least significant)
+
+```
+
+**How to remember?** 
+
+```markdown
+
+100000000 <---------- Higher Position (Most Significant)
+10000000
+1000000
+100000
+10000
+1000
+100
+10
+1 <------------------- Lower Position (Least Significant)
+
+```
+
+> The weight (smallest weight, the least significant weight) starts from `1`.
+> 
+> For the decimal system, the weight increases from left to right (or from low to high) in the multiplication of `10`.
+
+---
+
+##### Binary System
+
+* A binary representation of any number uses only two digits: `0` or `1`.
+* A bit is the smallest unit in binary.
+* It can be `0` or `1`.
+* It uses base `2`.
+* How do we represent the decimal `25` in a binary?
+
+| Step | Number ÷ 2 | Quotient | Remainder |
+|:----:|:----------:|:--------:|:---------:|
+| 1    | 25 ÷ 2     | 12       | 1         |
+| 2    | 12 ÷ 2     | 6        | 0         |
+| 3    | 6 ÷ 2      | 3        | 0         |
+| 4    | 3 ÷ 2      | 1        | 1         |
+| 5    | 1 ÷ 2      | 0        | 1         |
+
+* Read the remainders from bottom to top:
+
+```markdown
+
+Bottom → Top
+
+1
+1
+0
+0
+1
+
+```
+
+* Therefore:
+
+$25_{10} = 11001_{2}$
+
+---
+
+* Similar to the decimal system:
+
+> The weight (smallest weight, the least significant weight) starts from `1`.
+> 
+> For the binary system, weight increases as we go from the left to the right (or from low to high) in the multiplication of `2`.
+
+
+| Position | 7   | 6  | 5  | 4  | 3 | 2 | 1 | 0 |
+|----------|-----|----|----|----|---|---|---|---|
+| Weight   | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+
+
+* Now, let us justify the definition of the least significant and the most significant concept.
+* Suppose that we have the following binary value:
+
+```markdown
+
+Binary:  00000101
+
+```
+
+* The rightmost bit has position `0` and weight `1`.
+* The leftmost bit has position `7` and weight `128`.
+* If we change the rightmost bit:
+
+```markdown
+
+00000101 = 5
+00000100 = 4
+
+```
+
+* The decimal number changes by only `1` from `5` to `4`.
+* But if we change the leftmost bit:
+
+```markdown
+
+00000101 = 5
+10000101 = 133
+
+```
+
+* Therefore:
+* The rightmost bit has the least numerical significance.
+* The leftmost bit has the most numerical significance.
+* That's why, the rightmost bit is the least significant bit (LSB).
+* And the leftmost bit is the most significant bit (MSB).
+
+##### Hexadecimal System
+
+
+
+##### Idea
 
 * The distance goes in the high (large, major) bits, and the vertex in the low bits.
 * For example, in a hotel, a room number 1204 means floor 12, room 04.
@@ -373,7 +551,7 @@ Array(totalVertices) { mutableListOf<Edge>() }
   * (2) Can be split back apart exactly,
   * (3) Sorts by distance just by comparing the values.
 
-**The operators**
+##### Shl
 
 ```markdown
 
@@ -461,7 +639,7 @@ right compartment = vertex
 
 ---
 
-**Why is it possible?**
+###### Why is it possible?
 
 * The vertex fits in 20 bits.
   * Vertices are 0..999,999 and $2^{20} = 1,048,576 > 999,999$.
@@ -475,7 +653,7 @@ right compartment = vertex
 
 ---
 
-**How does it work?**
+###### How does it work?
 
 ```kotlin
 
@@ -565,6 +743,8 @@ x shl n // It is generally equivalent to: x * 2^n when overflow/sign issues do n
 
 ---
 
+##### Bitwise OR
+
 ```markdown
 
 `or` = bitwise OR that we write as `|` or by using the `or`
@@ -575,7 +755,7 @@ key = distance shl 20 or vertex
 
 ```
 
-* For each bit position, the result is 1 if either input has a 1 there.
+* `or` = For each bit position, the result is 1 if either input has a 1 there.
 * For example:
 
 ```markdown
@@ -590,11 +770,80 @@ OR
 
 ---
 
-**The mask: 0xFFFFF**
+##### The mask
 
 * A bit is the smallest unit in the binary.
 * We represent it either as `0` or as `1`.
-* `0x` means the number is written in hexadecimal (base 16).
+* A mask is a filter we apply to get the specific information.
+
+###### How do we use it?
+
+* Suppose we have:
+
+```markdown
+
+Original value:
+
+10110110
+
+```
+
+* And we only want the last four bits:
+
+```markdown
+
+10110110
+    ^^^^
+
+```
+
+* We create a mask:
+
+```markdown
+
+00001111
+
+```
+
+* And apply it:
+
+```markdown
+
+Original:  10110110
+Mask:      00001111
+           --------
+Result:    00000110
+
+```
+
+* The result is:
+
+```markdown
+
+00000110
+
+```
+
+* This is possible because the mask has the following property (characteristic):
+
+> Only if both the bits are `1`, it gives `1`. 
+> Otherwise, it gives `0`.
+> In other words: `1` gives the original bit, whereas `0` always gives `0`.
+> It means that the information that we want to avoid, we use `0`.
+> Otherwise, we use `1`.
+> Because `0` will give `0`, whereas `1` will give the original value!
+
+###### When and why do we use it?
+
+* When we want to apply a filter on bits.
+* We use it to apply a filter on bits to keep, remove, check, or modify them.
+* We apply it on the bits that we are interested in, and to ignore other bits.
+
+---
+
+###### The mask: 0xFFFFF
+
+* `0x` means the number is written in **hexadecimal** (base 16).
 * Each hex digit stands for exactly 4 bits.
 * `F` is the largest hex digit (15), which is `1111` in binary.
 * So, five `F`s are `5 * 4 = 20 bits.
