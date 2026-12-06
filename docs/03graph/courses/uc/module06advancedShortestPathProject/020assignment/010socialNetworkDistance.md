@@ -339,11 +339,13 @@ Array(totalVertices) { mutableListOf<Edge>() }
 
 ##### Decimal Position and Weight
 
-* The familiar (normal, regular, conventional, daily) digit (number) system is the decimal where we use numbers like 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, etc.
+* The familiar (normal, regular, conventional, daily) digit (number) system is the decimal where we use numbers like 0, 1, 2, 3, 4, 5, 6, 7, 8, and 9.
+* They are a total of `10` numbers (symbols).
 * It is the decimal representation.
 * Decimal means where the base of the number is `10`.
+* That is why we call it a decimal (-number-) system or the base-10 system.
 * For example: `25` means: $(2 * 10^{1}) + (5 * 10^{0}) = 20 + 5 = 25$.
-* Notice that each position represents a power of `10`.
+* Notice that each position represents a power (base) of `10`.
 
 ---
 
@@ -423,10 +425,22 @@ Lowe Position (Least significant)
 
 ##### Binary System
 
-* A binary representation of any number uses only two digits: `0` or `1`.
+* Another number system uses only two digits: `0` or `1`.
+* We call it the Binary (-number-) system or the base-2 system.
 * A bit is the smallest unit in binary.
+* In other words, a single digit of the binary is called a bit.
 * It can be `0` or `1`.
-* It uses base `2`.
+* The binary (or base-2) system represents any number using only two digits: `0` or/and `1`.
+* And a group of 8 bits is called a byte.
+* 8 bits = 1 byte.
+* 1024 bytes = 1KB.
+* 1024 KB = 1MB.
+* 1024 MB = 1GB.
+* 1024 GB = 1TB.
+* And so on...
+
+---
+
 * How do we represent the decimal `25` in a binary?
 
 | Step | Number ÷ 2 | Quotient | Remainder |
@@ -505,13 +519,211 @@ Binary:  00000101
 * That's why, the rightmost bit is the least significant bit (LSB).
 * And the leftmost bit is the most significant bit (MSB).
 
+---
+
+* There is an explicit way to show that the representation is in the binary form.
+* For example:
+
+```markdown
+
+val a = 15 // Decimal representation
+val c = 0b1111 // Binary representation by using `0b`
+
+```
+
+* We use the prefix `0b` to explicitly show that the representation is in the binary form.
+
+---
+
+**Why do we use the Binary system?**
+
+* To show one of the state out of a total of two possible states.
+* For example, true or false, on or off, low or high, etc.
+
+---
+
 ##### Hexadecimal System
+
+* We saw that Binary uses only two symbols: `0` and `1`.
+* Another number system uses sixteen symbols: `0` to `9`, and `A` to `F`.
+* We call it the Hexadecimal, or base-16 system.
+* These 16 symbols are as following:
+
+
+| Hex | Bits |   | Hex | Bits |
+|:---:|:----:|:-:|:---:|:----:|
+| 0   | 0000 |   | 8   | 1000 |
+| 1   | 0001 |   | 9   | 1001 |
+| 2   | 0010 |   | A   | 1010 |
+| 3   | 0011 |   | B   | 1011 |
+| 4   | 0100 |   | C   | 1100 |
+| 5   | 0101 |   | D   | 1101 |
+| 6   | 0110 |   | E   | 1110 |
+| 7   | 0111 |   | F   | 1111 |
+
+* Computers fundamentally work with binary, but programmers frequently use hexadecimal because it is much shorter and easier for humans to read and understand.
+* 
+
+---
+
+**Why do we have a Hexadecimal system?**
+
+* Consider a 32-bit integer.
+* Its binary representation requires 32 characters (symbols).
+* For example:
+
+```markdown
+
+11111111111111111111111111111111
+
+```
+
+* It is difficult to read and it is error-prone. 
+* But we can represent the same 32-bits using 8 hexadecimal symbols as following: 
+
+
+```markdown
+
+FFFFFFFF
+
+```
+
+**How? Why and how is it possible?**
+
+* Because
+
+$16 = 2^{4}$
+
+* One hexadecimal symbol (bit, digit, character) represents exactly four binary bits.
+* So, we can replace four binary bits with one hexadecimal bit.
+* The following table shows the relationship between four binary bits and the equivalent hexadecimal bit.
+
+| Decimal | Binary (4 bits) | Hexadecimal |
+|:-------:|:---------------:|:-----------:|
+| 0       | 0000            | 0           |
+| 1       | 0001            | 1           |
+| 2       | 0010            | 2           |
+| 3       | 0011            | 3           |
+| 4       | 0100            | 4           |
+| 5       | 0101            | 5           |
+| 6       | 0110            | 6           |
+| 7       | 0111            | 7           |
+| 8       | 1000            | 8           |
+| 9       | 1001            | 9           |
+| 10      | 1010            | A           |
+| 11      | 1011            | B           |
+| 12      | 1100            | C           |
+| 13      | 1101            | D           |
+| 14      | 1110            | E           |
+| 15      | 1111            | F           |
+
+* Notice:
+* Binary `0000` to `1111` gives us `16` possible combinations.
+* Hexadecimal `0` to `F` gives us exactly `16` symbols.
+* Therefore, one hexadecimal symbol can represent every possible combination of four binary bits.
+
+---
+
+**How do we convert a binary number into hexadecimal?**
+
+* Suppose that we have:
+
+```markdown
+
+Binary:
+
+10110110
+
+```
+
+* We divide the binary digits (bits, symbols, characters) into groups of four. 
+* We start from the right, and move towards the left.
+
+```markdown
+
+1011 0110
+
+```
+
+* Then, we convert each group independently.
+
+```markdown
+
+1011 = B
+0110 = 6
+
+```
+
+* Finally, we combine the hexadecimal symbols:
+
+```markdown
+
+10110110 (Binary) = B6 (Hexadecimal)
+0b10110110 (Binary) = 0xB6 (Hexadecimal)
+
+```
+
+* We use the prefix `0x` to explicitly show that the representation is in the hexadecimal form.
+
+---
+
+**But what if we cannot divide the binary bits into equal groups of four bits?**
+
+* In that case, we add leading zeros.
+* For example:
+
+```markdown
+
+Binary: 10110
+
+Group:  0001 0110
+
+Hex:    1    6
+
+```
+
+* Therefore:
+
+$10110_{2} = 16_{16}$.
+
+---
+
+**And how do we convert hexadecimal back into the binary?**
+
+* Suppose that we have:
+
+```markdown
+
+Hexadecimal: 0xB6
+
+```
+
+* We convert each hexadecimal symbol into four binary bits from left to right as following:
+
+```markdown
+
+B = 1011
+6 = 0110
+
+```
+
+* And then we simply combine them from left to right (one by one, one after another) as following:
+
+```markdown
+
+10110110
+
+```
+
+* Therefore:
+
+$B6_{16} = 10110110_{2}$
 
 
 
 ##### Idea
 
-* The distance goes in the high (large, major) bits, and the vertex in the low bits.
+* The distance goes in the high (large, major) bits, and the vertex in the low (remaining) bits.
 * For example, in a hotel, a room number 1204 means floor 12, room 04.
 * One number carries two facts, two information.
 * How do we decode these two facts? 
@@ -536,7 +748,7 @@ Binary:  00000101
 
 * In decimal, we can write it as `key = distance * 1,000,000 + vertex`.
 * For example, distance 37 and vertex 4,215 give the key 37,004,215.
-* The bit version is the same idea using a power of 2 instead of a power of 10, because shifts and masks are single, very cheap CPU instructions.
+* The bit version is the same idea using a power (base) of 2 instead of a power (base) of 10, because shifts and masks are single, very cheap CPU instructions.
 
 ---
 
