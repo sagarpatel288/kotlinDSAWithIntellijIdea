@@ -596,7 +596,7 @@ $16 = 2^{4}$
 
 * One hexadecimal symbol (bit, digit, character) represents exactly four binary bits.
 * So, we can replace four binary bits with one hexadecimal bit.
-* The following table shows the relationship between four binary bits and the equivalent hexadecimal bit.
+* The following table shows the relationship between (among) the decimal value, the equivalent four binary bits, and the equivalent hexadecimal bit.
 
 | Decimal | Binary (4 bits) | Hexadecimal |
 |:-------:|:---------------:|:-----------:|
@@ -719,7 +719,81 @@ B = 1011
 
 $B6_{16} = 10110110_{2}$
 
+---
 
+**How do we convert Hexadecimal into Decimal?**
+
+* In a decimal system (base-10), we saw that the rightmost digit gets the power of `0`.
+* And as we move towards the left, the power increases by `1`.
+* For example, suppose that we have the following decimal number:
+
+```markdown
+
+25
+
+```
+
+* Then, we can represent it as:
+
+$(2 * 10^{1}) + (5 * 10^{0}) = 20 + 5 = 25$
+
+* Similarly, in the hexadecimal system (base-16) also, the rightmost digit gets the power of `0`.
+* And as we move towards the left, the power increases by `1`.
+* Suppose that we have the following hexadecimal value:
+
+```markdown
+
+2A
+
+```
+
+* The rightmost position has weight $16^{0}$.
+* The next position (as we move towards left) has weight $16^{1}$.
+* Therefore:
+
+$2A_{16} = (2 * 16^{1}) + (A * 16^{0})$
+
+* Now, recall that `A` of hexadecimal is `10` in decimal.
+
+```markdown
+
+A = 10
+
+```
+
+* Therefore:
+
+$(2 * 16^{1}) + (10 * 16^{0}) = 32 + 10 = 42$.
+
+* So:
+
+$2A_{16} = 42_{10}$
+
+---
+
+**Remember:**
+
+|   Purpose    |       Binary        | Hexadecimal | Decimal Value |
+|:------------:|:-------------------:|:-----------:|---------------|
+| 4 bits of 1  |        1111         |     0xF     | 15            |
+| 8 bits of 1  |      1111 1111      |    0xFF     | 255           |
+| 12 bits of 1 |   1111 1111 1111    |    0xFFF    | 4,095         |
+| 16 bits of 1 | 1111 1111 1111 1111 |   0xFFFF    | 65,535        |
+| 20 bits of 1 |       20 ones       |   0xFFFFF   | 1,048,575     |
+| 24 bits of 1 |       24 ones       |  0xFFFFFF   | 16,777,215    |
+| 32 bits of 1 |       32 ones       | 0xFFFFFFFF  | 4,294,967,295 |
+
+* Every additional `F` adds four `1` bits.
+* The general formula is:
+
+$\text{Maximum value } = 2^{4k} - 1$
+
+* Where `k` is the number of hexadecimal `F` digits.
+* For example:
+
+$0xFFFF = 2^{16} - 1 = 65535$
+
+---
 
 ##### Idea
 
