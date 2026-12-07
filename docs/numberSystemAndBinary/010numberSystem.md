@@ -95,7 +95,44 @@ Lowe Position (Least significant)
 * In other words, a single digit of the binary is called a bit.
 * It can be `0` or `1`.
 * The binary (or base-2) system represents any number using only two digits: `0` or/and `1`.
-* And a group of 8 bits is called a byte.
+
+---
+
+* One bit, `0` or `1` gives us two possible combinations.
+* It can be `0` or `1`.
+
+$2^{1} = 2$
+
+* What if we have two bits?
+
+| Bit 1 | Bit 2 | Combination |
+|:-----:|:-----:|:-----------:|
+| 0     | 0     | 00          |
+| 0     | 1     | 01          |
+| 1     | 0     | 10          |
+| 1     | 1     | 11          |
+
+
+* We now have four possible combinations:
+
+$2^{2} = 4$
+
+* If we have 3 bits:
+
+$2^{3} = 8$
+
+* If we have 8 bits:
+
+$2^{8} = 256$
+
+* The general formula is:
+* If we have `n` bits, the total number of possible combinations is:
+
+$2^n$
+
+---
+
+* A group of 8 bits is called a byte.
 * 8 bits = 1 byte.
 * 1024 bytes = 1KB.
 * 1024 KB = 1MB.
