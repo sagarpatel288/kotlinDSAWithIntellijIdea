@@ -337,14 +337,15 @@ Array(totalVertices) { mutableListOf<Edge>() }
 
 #### Bit Manipulation: Packing (distance, vertex) into one number
 
-
+* Prerequisites:
+  * [010numberSystem.md](../../../../../numberSystemAndBinary/010numberSystem.md)
+  * [020typeMemorySpaceBits.md](../../../../../numberSystemAndBinary/020typeMemorySpaceBits.md)
+  * [030binaryOperatorsFunctionsOperations.md](../../../../../numberSystemAndBinary/030binaryOperatorsFunctionsOperations.md)
+  * [040bitManipulation.md](../../../../../numberSystemAndBinary/040bitManipulation.md)
 
 ##### Type limits
 
-//ToDo
 
-* Integer
-* Long
 
 ##### `or`: Bitwise OR
 
