@@ -217,6 +217,10 @@ Bit positions:  12 11 10 9 8 7 6 5 4 3 2 1 0
 
 > New position = Original position + Shift amount
 
+**Also remember:**
+
+* When we shift (move) the bits by `x`, it leaves exactly `x` zeros for another value.
+
 ---
 
 * For example, in a hotel, a room number 1204 means floor 12, room 04.
@@ -289,8 +293,8 @@ Bit positions:  12 11 10 9 8 7 6 5 4 3 2 1 0
 
 ```markdown
 
-left compartment = distance
-right compartment = vertex
+left compartment (higher positions) = distance
+right compartment (lower positions) = vertex
 
 ```
 
@@ -315,21 +319,23 @@ right compartment = vertex
 
 ---
 
-###### Why is it possible?
+## Why is it possible?
 
-* The vertex fits in 20 bits.
+* The vertex fits in 20 bits (positions 0-19) **fixed width**.
   * Vertices are 0..999,999 and $2^{20} = 1,048,576 > 999,999$.
   * But if we had `n = 2,000,000`, we would have used `21` bits.
 * The distance fits in the remaining bits.
   * A `Long` has 63 usable bits for non-negative values, leaving 63-20 = 43 bits for distance.
-  * Our largest pushed distance is about $10^9 < 2^{30}$.
-  * So, it uses at most 30 + 20 = 50 bits.
+  * Distance starts at bit `20` and can use everything up to bit `62`.
+  * But our largest pushed distance is about $10^9 < 2^{30}$.
+  * So, the distance uses at most 30 of them.
+* So, the `Long` uses at most 30 + 20 = 50 bits.
 * The key stays non-negative.
   * Because it never reaches bit 63 (the sign bit).
 
 ---
 
-###### How does it work?
+## How does it work?
 
 ```kotlin
 
