@@ -176,7 +176,7 @@ $25_{10} = 11001_{2}$
 
 > The weight (smallest weight, the least significant weight) starts from `1`.
 >
-> For the binary system, weight increases as we go from the left to the right (or from low to high) in the multiplication of `2`.
+> For the binary system, weight increases as we go from the right to the left (or from low to high) in the multiplication of `2`.
 
 
 | Position | 7   | 6  | 5  | 4  | 3 | 2 | 1 | 0 |
