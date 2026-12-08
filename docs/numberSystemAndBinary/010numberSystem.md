@@ -183,6 +183,64 @@ $25_{10} = 11001_{2}$
 |----------|-----|----|----|----|---|---|---|---|
 | Weight   | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
 
+* For example, consider a decimal number, 13.
+* It's binary representation is:
+
+```markdown
+
+Decimal: 13
+
+Binary:  1101
+
+```
+
+* Let us see it bitwise:
+
+| Bit position | 3 | 2 | 1 | 0 |
+|:------------:|:-:|:-:|:-:|:-:|
+| Binary digit | 1 | 1 | 0 | 1 |
+| Value        | 8 | 4 | 2 | 1 |
+
+* Therefore:
+
+$13 = 8 + 4 + 0 + 1 = 13$
+
+* And:
+
+$13_{10} = 1101_{2}$
+
+* Every position represents a power of 2.
+
+| Bit position | Value (weight) |
+|:------------:|:--------------:|
+| 0            | \(2^0 = 1\)    |
+| 1            | \(2^1 = 2\)    |
+| 2            | \(2^2 = 4\)    |
+| 3            | \(2^3 = 8\)    |
+| 4            | \(2^4 = 16\)   |
+| 5            | \(2^5 = 32\)   |
+| 6            | \(2^6 = 64\)   |
+| 7            | \(2^7 = 128\)  |
+
+* The further left we go, the greater the power of 2, the higher the decimal value we get.
+* That's why we call the **left positions higher bit positions**.
+* And the further right we go, the smaller the power of 2, the smaller the decimal value we get.
+* That's why we call the **right positions lower bit positions**.
+
+| Bit position | Decimal value |
+|:------------:|:-------------:|
+| 0            | 1             |
+| 1            | 2             |
+| 2            | 4             |
+| 3            | 8             |
+| 4            | 16            |
+| 5            | 32            |
+| 6            | 64            |
+| 7            | 128           |
+
+
+
+---
 
 * Now, let us justify the definition of the least significant and the most significant concept.
 * Suppose that we have the following binary value:
@@ -250,6 +308,19 @@ val c = 0b1111 // Binary representation by using `0b`
 * We call it the Hexadecimal, or base-16 system.
 * These 16 symbols are as following:
 
+* Comparing the Hex symbols with the Decimal symbols: 
+
+| Hexadecimal | Decimal |
+|:-----------:|:-------:|
+| 0–9         | 0–9     |
+| A           | 10      |
+| B           | 11      |
+| C           | 12      |
+| D           | 13      |
+| E           | 14      |
+| F           | 15      |
+
+* Comparing the Hex symbols with Bits:
 
 | Hex | Bits |   | Hex | Bits |
 |:---:|:----:|:-:|:---:|:----:|
@@ -281,7 +352,10 @@ val c = 0b1111 // Binary representation by using `0b`
 
 * It is difficult to read and it is error-prone.
 * But we can represent the same 32-bits using 8 hexadecimal symbols as following:
-
+* Hex symbol `F` means `1111`.
+* We have a total of 32 `1`s.
+* So, `32/4 = 8F`.
+* Hence, we can represent the given binary value in the hex system as:
 
 ```markdown
 

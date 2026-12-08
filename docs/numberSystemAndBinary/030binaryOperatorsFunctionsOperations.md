@@ -127,7 +127,7 @@ val score = 90
 * And assign each region to a different value.
 * For example, suppose we decide:
 * First 8 bits: age
-* Next 8 bits: Score
+* Next 8 bits: score
 * Then, our single integer will contain:
 
 ```markdown
@@ -146,7 +146,7 @@ Age(25)     Score(90)
 
 ---
 
-**But how do we do that? How do we get packed type**
+**But how do we do that? How do we get packed type?**
 
 * We use **shl**.
 
@@ -170,7 +170,52 @@ val shiftedAge = age shl 8
 
 ```
 
+* We determine the bit's position by counting from the right, starting at zero, moving towards the left.
+* When we shift (move) a number left by 8, every bit moves 8 positions to the left (towards the higher positions).
 * Then, shifting age left by 8 moves the bits of age into positions 8 - 15.
+* For example, initially, before shifting the age to the left:
+
+```markdown
+
+Original age:
+
+Bit position:  7 6 5 4 3 2 1 0
+Bit value:     0 0 0 1 1 0 0 1
+
+```
+
+* Then, we shift the age left by 8 using: `age shl 8`
+* So, we get:
+
+```markdown
+
+Original positions:
+
+                         4 3 2 1 0
+                         1 1 0 0 1
+
+After shifting left by 8:
+
+Bit positions:  12 11 10 9 8 7 6 5 4 3 2 1 0
+                 1  1  0 0 1 0 0 0 0 0 0 0 0
+                 └─────────┘ └─────────────┘
+                   Age          Empty space
+                 (8–12)          (0–7)
+
+```
+
+* Notice that the original rightmost bit was at position 0, but then it moves to position 8.
+* The next original bit (as we move towards left) was at position 1, but then it moves to position 9.
+* And so on...
+* So now, the original bits of the age occupy the positions 8-12, but we reserve an entire 8-bit field for the age.
+* So, the reserved bit positions of the age becomes: 8-15, making it a total of 8-bit field for the age.
+* The actual bit positions 8-12, because the decimal value, `25` needs only 5 bits.
+
+---
+
+**How to remember?**
+
+> New position = Original position + Shift amount
 
 ---
 
