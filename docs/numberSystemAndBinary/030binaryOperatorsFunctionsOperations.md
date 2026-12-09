@@ -419,6 +419,15 @@ x shl n // It is generally equivalent to: x * 2^n when overflow/sign issues do n
 ---
 
 * `shl` opens empty slots and `or` fills them.
+* For example:
+
+```markdown
+
+
+
+```
+
+
 * Decoding: 
   * Shift right to see the floor, mask to see the room.
   * `ushr  20` and `and 0xFFFFF`.
