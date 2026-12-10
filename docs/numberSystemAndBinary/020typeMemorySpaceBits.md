@@ -114,3 +114,58 @@ The same value in a 32-bit Int:
 
 * We can see that only the lower-half, only the last 5 positions represent the number `25`.
 * Everything else, all the leading, higher positions are filled with zeros.
+
+## Primitive data types Vs. Non-primitive data types
+
+### Primitive data type
+
+* To represent fundamental and simple values.
+
+| Primitive type |     Memory    | Example |      Purpose     |
+|:--------------:|:-------------:|:-------:|:----------------:|
+| byte           | 8 bits        | 10      | Small integer    |
+| short          | 16 bits       | 1000    | Integer          |
+| int            | 32 bits       | 100000  | Integer          |
+| long           | 64 bits       | 100000L | Large integer    |
+| float          | 32 bits       | 10.5f   | Decimal          |
+| double         | 64 bits       | 10.5    | More precision   |
+| char           | 16 bits       | 'A'     | UTF-16 code unit |
+| boolean        | JVM-dependent | true    | True/false       |
+
+
+### Non-primitive data type
+
+* To represent more complex information, combines multiple information, values, properties, behavior, etc.
+* For example:
+
+- String
+- Arrays
+- Classes
+- Objects
+- Interfaces
+- Collections
+- Enums
+
+* For example:
+
+```kotlin
+
+data class Student(
+    val id: Int,
+    val name: String,
+    val isActive: Boolean
+)
+
+val student = Student(
+    id = 101,
+    name = "Sagar",
+    isActive = true
+)
+
+```
+
+* Here, `Student` is a custom data class that combines three different pieces of information.
+
+**How does it work?**
+
+* Reference to the `Student` object in memory.
