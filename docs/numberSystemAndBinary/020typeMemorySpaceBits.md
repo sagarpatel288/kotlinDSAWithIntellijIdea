@@ -169,3 +169,41 @@ val student = Student(
 **How does it work?**
 
 * Reference to the `Student` object in memory.
+* This is the place where we try to understand why having primitive data types instead of custom objects when data size is around half of GB or more matters.
+
+## Boxing and unboxing
+
+* Boxing converts a primitive value into its corresponding wrapper object.
+* For example:
+
+```java
+
+int number = 10;
+
+Integer boxedNumber = number;
+
+```
+
+* And unboxing converts the wrapper object back into the primitive value.
+
+```java
+
+Integer boxedNumber = 10;
+
+int number = boxedNumber;
+
+```
+
+| Primitive | Wrapper class |
+|:---------:|:-------------:|
+| byte      | Byte          |
+| short     | Short         |
+| int       | Integer       |
+| long      | Long          |
+| float     | Float         |
+| double    | Double        |
+| char      | Character     |
+| boolean   | Boolean       |
+
+
+* Boxing can introduce additional object allocations and memory overhead.
