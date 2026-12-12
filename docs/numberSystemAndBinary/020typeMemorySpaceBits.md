@@ -207,3 +207,54 @@ int number = boxedNumber;
 
 
 * Boxing can introduce additional object allocations and memory overhead.
+
+## Memory
+
+* A variable holds a reference of the object.
+* An object is more than its properties.
+* JVM needs to know:
+  * Object's class
+  * Metadata
+  * Synchronization flag
+  * Hash code
+  * Runtime information
+* Object header holds runtime metadata.
+* On HotSpot JVM, a typical object header includes two things:
+  * Mark word.
+  * Class pointer (Klass pointer).
+* Mark word can contain:
+  * Object identity hash code
+  * Locking and synchronization state
+  * GC information
+* Class pointer
+  * To know the class of the object
+* Breakdown when we use a custom object like: `Edge(to: Int, weight: Int)`
+
+|        Component       | Illustrative size |
+|:----------------------:|:-----------------:|
+| Mark word              | 8 bytes           |
+| Class pointer          | 4 bytes           |
+| to: Int                | 4 bytes           |
+| weight: Int            | 4 bytes           |
+| Total before alignment | 20 bytes          |
+
+* Notice that the two properties of the object consume only 8 bytes.
+* But the object also needs a header.
+* This is why object overhead matters when we have millions of objects.
+* Alignment
+  * Because hardware and runtime systems often have preferred memory boundaries.
+  * For example, 0-3, 4-7, 8-11, or 0-7, 8-15, 16-23, and so on...
+  * They store information in this specific slots, ranges, or positions.
+  * For example, 4-byte alignment = Address divisible by 4.
+  * 8-byte alignment = Address divisible by 8.
+  * 16-byte alignment = Address divisible by 16.
+  * And so on...
+* Padding
+  * Suppose the object occupies 20 bytes before alignment.
+  * But JVM wants the total object size to be a multiple of 8 bytes.
+  * So, we get 4 bytes of padding to convert 20 bytes into 24 bytes.
+  * These additional 4 bytes are called padding.
+  * When the address position is completely divisible by a certain number (e.g.,) we can find it quickly.
+* Now, the object becomes 24 bytes.
+* And we have millions of objects.
+* And on top of that, we have lists.
