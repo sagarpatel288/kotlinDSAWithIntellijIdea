@@ -258,3 +258,37 @@ int number = boxedNumber;
 * Now, the object becomes 24 bytes.
 * And we have millions of objects.
 * And on top of that, we have lists.
+
+---
+
+* Each list stores the references of the objects it holds.
+* We have two lists: Outer and inner (Adjacency list).
+
+```kotlin
+
+List(totalVertices) { mutableListOf<Edge>() }
+
+```
+
+* First, we talk about the inner list that stores the references of the edge objects.
+* These references do not have to be raw physical memory addresses.
+* The JVM controls their representation.
+* A reference might occupy 4 bytes due to compressed ordinary object pointers (OOP).
+* OOP does not store the full address, but it stores enough information to reconstruct the object's address.
+* If the list has only 3 references of edge objects, it becomes 12 bytes.
+* References are not actual objects, but we still pay the price (memory) for the references.
+* We discussed the references the list hold.
+* But where does the list physically store those references?
+* How and where does the list store those references?
+* 
+---
+
+* A list uses an array called the backing array!
+* A backing array is an internal array used by a collection to store the references.
+* It is the backing array that provides the storage to hold the references.
+* The list holds two important pieces of information.
+  * Size: How many references does the list hold?
+  * Capacity: How many references can the list hold before the backing array needs to grow?
+* The backing array is the dynamic array that grows to hold more references.
+* It means that we have: A list, a backing array, and the references.
+* 
