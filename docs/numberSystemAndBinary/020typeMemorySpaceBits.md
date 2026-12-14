@@ -291,4 +291,22 @@ List(totalVertices) { mutableListOf<Edge>() }
   * Capacity: How many references can the list hold before the backing array needs to grow?
 * The backing array is the dynamic array that grows to hold more references.
 * It means that we have: A list, a backing array, and the references.
-* 
+
+---
+
+* And we have a list of lists!
+* The outer list size is equivalent to the number of vertices.
+* And we have millions of vertices.
+* The outer list has its own header (Mark word, Class pointer).
+* It contains the references to list objects.
+* And each inner list contains the references to the edge objects.
+* The inner list also holds size, capacity, backing-array reference, runtime metadata, etc.
+* Backing array holds references to the edge objects.
+* Edge object holds actual edge properties along with metadata.
+* List size and list capacity are two different things.
+* We might get unused list capacity - pure waste of memory.
+* So, a collection of objects involves multiple layers of memory allocation.
+* We can optimize this by minimizing non-primitive objects and collections.
+* That's the main reason we use forward-start with primitive data types.
+
+---
