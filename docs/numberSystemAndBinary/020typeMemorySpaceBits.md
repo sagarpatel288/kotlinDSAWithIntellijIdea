@@ -310,3 +310,98 @@ List(totalVertices) { mutableListOf<Edge>() }
 * That's the main reason we use forward-start with primitive data types.
 
 ---
+
+| Level | What is allocated? |               What does it contain?              |
+|:-----:|:------------------:|:------------------------------------------------:|
+| 1     | Outer array        | References to lists                              |
+| 2     | List objects       | Size, backing-array reference, object metadata   |
+| 3     | Backing arrays     | References to Edge objects                       |
+| 4     | Edge objects       | Destination and weight                           |
+| 5     | Object headers     | Runtime metadata for each object                 |
+| 6     | Padding            | Possible unused bytes for alignment              |
+| 7     | Unused capacity    | Allocated reference slots not currently occupied |
+
+---
+
+* Object headers, alignment, padding, etc. are parts of the object memory allocation.
+* It is not a separate allocation.
+* Similarly, unused capacity is part of the backing array allocation.
+* And backing array is part of the list.
+* They are not separate allocation.
+
+---
+
+* When we use a forward-star primitive types, we avoid many extra allocations.
+* For example:
+
+```kotlin
+
+data class Edge(
+    val to: Int,
+    val weight: Int
+)
+
+val graph = Array(vertexCount) {
+    mutableListOf<Edge>()
+}
+
+```
+
+* It becomes:
+
+```kotlin
+
+val head = IntArray(vertexCount) { -1 }
+
+val to = IntArray(edgeCount)
+
+val weight = IntArray(edgeCount)
+
+val next = IntArray(edgeCount) { -1 }
+
+```
+
+* It changes the memory structures fundamentally.
+
+|         Memory overhead         |        Adjacency list       |           Forward-star           |
+|:-------------------------------:|:---------------------------:|:--------------------------------:|
+| Outer array                     | Yes                         | No separate outer array of lists |
+| One list object per vertex      | Yes                         | No                               |
+| Backing array per nonempty list | Yes                         | No                               |
+| Unused list capacity            | Possible                    | No per-list capacity             |
+| Edge objects                    | Yes                         | No                               |
+| Edge references                 | Yes                         | No individual edge references    |
+| Object header per edge          | Yes                         | No                               |
+| Edge-related padding            | Yes                         | No                               |
+| Primitive array storage         | No, for the edge properties | Yes                              |
+
+
+* Forward-star still has array objects, array headers, and possible array-level alignment overhead.
+* But it avoids the large collection of small objects.
+
+|       Concept       |             Remember it as             |          Example          |
+|:-------------------:|:--------------------------------------:|:-------------------------:|
+| Object header       | Object's runtime identity/metadata     | Mark word, class pointer  |
+| Alignment           | Required memory boundary               | 8-byte alignment          |
+| Padding             | Extra unused bytes                     | 4 bytes added to reach 24 |
+| Reference           | A way to access an object              | edge1                     |
+| Backing array       | Internal storage of a list             | Object[]                  |
+| One list per vertex | Independent collection for each vertex | graph[v]                  |
+| Outer array         | Holds references to all vertex lists   | graph[]                   |
+| Unused capacity     | Allocated but unoccupied slots         | Size 3, capacity 10       |
+
+---
+
+|        Operation        | Time complexity |             Memory consideration            |
+|:-----------------------:|:---------------:|:-------------------------------------------:|
+| Create one Edge         | O(1)            | Object header + fields + padding            |
+| Add to ArrayList        | Amortized O(1)  | Reference slot; possible resizing           |
+| Access list element     | O(1)            | Reference indirection                       |
+| Traverse adjacency list | O(degree(v))    | Access list, backing array and Edge objects |
+| Access IntArray[index]  | O(1)            | Primitive array access                      |
+| Traverse forward-star   | O(degree(v))    | Array-index traversal                       |
+
+---
+
+* The benefit of forward-star is the reduced memory overhead and potentially better hardware utilization.
+* 
