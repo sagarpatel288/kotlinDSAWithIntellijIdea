@@ -404,4 +404,15 @@ val next = IntArray(edgeCount) { -1 }
 ---
 
 * The benefit of forward-star is the reduced memory overhead and potentially better hardware utilization.
-* 
+* Without forward-star, we get:
+  * Outer array → References to lists → memory overhead
+  * One list object per vertex → memory overhead
+  * Backing array → memory overhead
+  * Unused list capacity → memory overhead
+  * Edge objects → memory overhead
+  * Edge references → memory overhead
+  * Object header per edge → memory overhead
+  * Object alignment → memory overhead
+  * Object padding → memory overhead
+
+---
