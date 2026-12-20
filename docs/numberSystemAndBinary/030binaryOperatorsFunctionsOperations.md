@@ -103,6 +103,12 @@ $N \text{ shl k} = N * 2^{k}$
 
 ---
 
+**What to remember?**
+
+* `shl k` adds (appends) `k` zeros (suffixes), where we can put another value that fits within `k` bits.
+
+---
+
 **When do we use shl?**
 
 * When we need to reserve space for another value or move a value into a particular bit position.
@@ -172,7 +178,7 @@ val shiftedAge = age shl 8
 
 * We determine the bit's position by counting from the right, starting at zero, moving towards the left.
 * When we shift (move) a number left by 8, every bit moves 8 positions to the left (towards the higher positions).
-* Then, shifting age left by 8 moves the bits of age into positions 8 - 15.
+* Then, shifting the age left by 8 moves the bits of age into positions 8 - 15.
 * For example, initially, before shifting the age to the left:
 
 ```markdown
@@ -229,7 +235,8 @@ Bit positions:  12 11 10 9 8 7 6 5 4 3 2 1 0
 * Floor: 1204 / 100 = 12
 * Room on that floor: 1204 mod 100 = 04
 * This structure also sorts the information.
-* For example, if we sort room numbers, every room on the floor 3 comes before any room on the floor 4, because the floor sits in the "more important" digits (place).
+* For example, if we sort room numbers, every room on the floor 3 comes before any room on the floor 4. 
+* Because the floor sits in the "more important" digits (place).
 * However, this works only because each floor has fewer than 100 rooms.
 * So the room part never spills into the floor part.
 
