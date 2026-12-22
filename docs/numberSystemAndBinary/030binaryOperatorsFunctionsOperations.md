@@ -190,7 +190,8 @@ Bit value:     0 0 0 1 1 0 0 1
 
 ```
 
-* Then, we shift the age left by 8 using: `age shl 8`
+* Then, we shift the age left by 8 using: `age shl 8`.
+* And shifting by 8 means leaving 8 trailing zeros behind.
 * So, we get:
 
 ```markdown
