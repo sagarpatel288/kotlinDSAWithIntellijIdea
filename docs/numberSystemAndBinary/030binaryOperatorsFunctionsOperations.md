@@ -246,6 +246,14 @@ Bit positions:  12 11 10 9 8 7 6 5 4 3 2 1 0
 * Because floor 12, room number 99, → 1200 + 99 = 1299 (Decodes back to floor 12, room 99).
 * But floor 12, room number 100, → 1200 + 100 = 1300 overflows and breaks the decoding (decryption).
 * It means that we design the packing (encryption) and unpacking (decryption) formulas based on the maximum value.
+* 
+---
+
+* We treat (consider) the vertices as indices.
+* For 1m vertices, the range of these vertices (indices) are from 0 to 999,999.
+* We want to reserve the positions (bits) to fit these vertices.
+* We consider the maximum value: 999,999
+* How many bits do we need to reserve for the vertex indices?
 
 ---
 
