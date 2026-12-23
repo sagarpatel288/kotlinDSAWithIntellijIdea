@@ -234,12 +234,57 @@ Bit positions:  12 11 10 9 8 7 6 5 4 3 2 1 0
 * One number carries two facts, two information.
 * How do we decode these two facts? 
 * Floor: 1204 / 100 = 12
+* So, dividing the key by 100 gives us the floor 12.
+* Similarly, key mod 100 gives us the room number on that floor.
 * Room on that floor: 1204 mod 100 = 04
 * This structure also sorts the information.
 * For example, if we sort room numbers, every room on the floor 3 comes before any room on the floor 4. 
 * Because the floor sits in the "more important" digits (place).
 * However, this works only because each floor has fewer than 100 rooms.
-* So the room part never spills into the floor part.
+* If rooms are numbered 00-99, a floor can have up to 100 rooms, and the scheme works.
+* If rooms are numbered 01-100, there are still 100 rooms, but room 100 breaks it.
+* Because floor 12, room number 99, → 1200 + 99 = 1299 (Decodes back to floor 12, room 99).
+* But floor 12, room number 100, → 1200 + 100 = 1300 overflows and breaks the decoding (decryption).
+* It means that we design the packing (encryption) and unpacking (decryption) formulas based on the maximum value.
+
+---
+
+* The total number of vertices are: 
+
+$$
+1 &le; n &le; 1 000 000
+$$
+
+* Vertices are numbered 1 to n.
+* The code subtracts 1 to make it 0-based indexed.
+* So, the indices (vertices) we actually store are:
+
+$$
+0,1,2,...,n - 1 ⇒ \text{ The largest possible index = } 999,999 
+$$
+
+* Now, we will learn how many bits we need to fit the vertex ID that ranges from 0 to 999,999.
+* So that we can reserve those bits accordingly and perform the packing (two values into one box).
+* Now, a suitcase lock has 3 dials, each showing a digit 0-9.
+* The first dial has 10 choices.
+* And the second dial has also 10 choices.
+* If we consider the first and the second dial, it makes 10 * 10 = 100 possible combinations (00 to 99).
+* And the third dial has also 10 choices.
+* That makes 100 * 10 = 1000 possible combinations (000 to 999).
+* So, 10 choices for each dial and 3 dials, together they make $10^3 = 1000$ combinations. 
+* Similarly, bits are dials and each dial has only two possible values: 0 or 1.
+* When we have 2 bits, we get $2^2 = 4$ possible combinations.
+* When we have 3 bits, we get $2^3 = 8$ possible combinations.
+* Each extra bit doubles the count.
+* Now, we think about this the other way around.
+* We need $2^2 = 4$ bits when we have 2 dials where each dial has 2 different possible values: 0 or 1.
+* We need $2^3 = 8$ bits when we have 3 dials where each dial has 2 different possible values: 0 or 1.
+* We need $2^10 = 1024$ bits when we have 10 dials where each dial has 2 different possible values: 0 or 1.
+* We can consider the dial as an index or ID that ranges from 0 to 999,999.
+* Now, $2^19 = 524,288$.
+* And $2^20 = 1,048,576$.
+* It means that we need $2^20$ bits when we have 1m unique indices where each character can be either 0 or 1.
+* It means that we need to shift the original value by `20` bits to fit in, to make the room (space) for the vertex ID.
 
 ```markdown
 
