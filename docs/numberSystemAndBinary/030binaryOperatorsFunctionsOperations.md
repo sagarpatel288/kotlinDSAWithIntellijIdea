@@ -291,7 +291,7 @@ $$
 * We can consider the dial as an index or ID that ranges from 0 to 999,999.
 * Now, $2^19 = 524,288$.
 * And $2^20 = 1,048,576$.
-* It means that we need $2^20$ bits when we have 1m unique indices where each character can be either 0 or 1.
+* It means that we need $2^20$ bits when we have 1m unique indices.
 * It means that we need to shift the original value by `20` bits to fit in, to make the room (space) for the vertex ID.
 
 ```markdown
