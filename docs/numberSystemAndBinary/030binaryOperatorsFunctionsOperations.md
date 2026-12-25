@@ -291,6 +291,10 @@ $$
 * We can consider the dial as an index or ID that ranges from 0 to 999,999.
 * Now, $2^19 = 524,288$.
 * And $2^20 = 1,048,576$.
+* It means that if we use $2^19$, we can't fit 1m indices (decimal numbers).
+* So, to fit 1m indices (decimal numbers), we need to $2^20$ different values (combinations).
+* And to fit $2^20$ different combinations (values), we need 20 bits.
+* Another way to think about it is that when we convert the decimal number 999,999 into binary, we get a total of 20 bits.
 * It means that we need $2^20$ bits when we have 1m unique indices.
 * It means that we need to shift the original value by `20` bits to fit in, to make the room (space) for the vertex ID.
 
