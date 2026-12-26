@@ -506,6 +506,7 @@ x shl n // It is generally equivalent to: x * 2^n when overflow/sign issues do n
 * A bit is the smallest unit in the binary.
 * We represent it either as `0` or as `1`.
 * A mask is a filter we apply to get the specific information.
+* A mask is a value that we often use with bitwise operators.
 
 ## How do we use it?
 
@@ -541,7 +542,7 @@ Original value:
 ```markdown
 
 Original:  10110110
-Mask:      00001111
+and Mask:  00001111
            --------
 Result:    00000110
 
@@ -555,7 +556,7 @@ Result:    00000110
 
 ```
 
-* This is possible because the mask has the following property (characteristic):
+* This is possible because the mask with "and" has the following property (characteristic):
 
 > Only if both the bits are `1`, it gives `1`.
 > Otherwise, it gives `0`.
@@ -569,6 +570,17 @@ Result:    00000110
 * When we want to apply a filter on bits.
 * We use it to apply a filter on bits to keep, remove, check, or modify them.
 * We apply it on the bits that we are interested in, and to ignore other bits.
+
+---
+
+* Take the 8-bit value x = 1011 0110 and the mask m = 0000 1111 (the low 4 bits):
+
+|   Expression  |   Result  |                          What it does to the masked positions                         |
+|:-------------:|:---------:|:-------------------------------------------------------------------------------------:|
+| x and m       | 0000 0110 | Keep the low 4 bits, clear the rest. (This is what we did for the vertex.)            |
+| x or m        | 1011 1111 | Set the low 4 bits to 1, keep the rest.                                               |
+| x xor m       | 1011 1001 | Flip the low 4 bits, keep the rest.                                                   |
+| x and m.inv() | 1011 0000 | Clear the low 4 bits, keep the rest. (inv() turns every 1 into 0 and every 0 into 1.) |
 
 ---
 
