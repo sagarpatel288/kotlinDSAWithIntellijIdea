@@ -606,6 +606,24 @@ Result:    00000110
 * And when we subtract it by `1`, it turns all the zeros into `1`.
 * This is like subtracting `1000 - 1 = 999`.
 
-# ushr
+# Shift right
 
-* From the bottom?
+* Suppose that we have an 8-bit binary number: 0001 1000
+* In decimal, it is 16 + 8 = 24.
+* Now, we shift it right by 2 positions:
+
+Before: 0001 1000
+After:  0000 0110
+
+* The two rightmost bits are discarded, and two zeros enter from the left.
+* The result is:
+
+$24 \div 2^2 = 6$
+
+* This is the basic idea of a right shift.
+
+## shr: Arithmetic (Signed) right shift
+
+
+
+## ushr: Unsigned (Logical) shift right
