@@ -483,6 +483,8 @@ x shl n // It is generally equivalent to: x * 2^n when overflow/sign issues do n
 
 ---
 
+# shl and or
+
 * `shl` opens empty slots and `or` fills them.
 * For example:
 
@@ -606,9 +608,142 @@ Result:    00000110
 * And when we subtract it by `1`, it turns all the zeros into `1`.
 * This is like subtracting `1000 - 1 = 999`.
 
+---
+
+# Two's complement
+
+* We can use 8-bits to represent numbers.
+* But how do we represent and distinguish positive and negative numbers for the same bits?
+* We use convention.
+* There are different conventions, but mostly we use "two's complement".
+* For example:
+
+```markdown
+
+00000101 = +5
+11111011 = -5
+
+```
+
+* When the left most bit is `0`, it indicates the positive value.
+* When the left most bit is `1`, it indicates the negative value.
+
+---
+
+**How do we convert the positive value into a negative value?**
+
+* Normal (positive) representation of the decimal `5` in binary is:
+
+```markdown
+
++5 = 00000101
+
+```
+
+* Now, we invert all the bits.
+* We change every `0` into `1`, and every `1` into `0`.
+* We call this operation: bitwise NOT
+
+```markdown
+
+Original:  00000101
+Inverted:  11111010
+
+```
+
+* Then we add `1`:
+
+```markdown
+
+  11111010
++ 00000001
+----------
+  11111011
+
+```
+
+* Therefore:
+
+```markdown
+
++5 = 00000101
+-5 = 11111011
+
+```
+
+---
+
+**Why do we call this process: Two's complement?**
+
+* The name comes from the mathematical relationship.
+* For an n-bit number, the negative representation of a positive value `x` is:
+
+$$2^{n} - x$$
+
+* For our 8-bit example:
+
+$$2^{8} - 5 = 256 - 5 = 251$$
+
+* And the decimal `251` in binary is:
+
+```markdown
+
+11111011
+
+```
+
+The same bit pattern represents:
+
+* Unsigned interpretation: 251
+* Signed two's-complement interpretation: -5
+* The bit themselves do not tell us whether the value is signed or unsigned.
+* It is the interpretation that determines the value.
+
+---
+
+**What is the range of an 8-bit signed integer?**
+
+* With 8-bits, we have 256 possible bit patterns.
+* Two's complement divides them into:
+
+|    Range   | Number of values |
+|:----------:|:----------------:|
+| -128 to -1 | 128              |
+| 0 to 127   | 128              |
+| Total      | 256              |
+
+* The general formula for an n-bit signed two's complement integer is:
+
+$$-2^{n - 1} \text{ to } 2^{n - 1} - 1$$
+
+* For 8-bits:
+
+$$-2^{7} \text{ to } 2^{7} - 1$$
+
+$$-128 \text{ to } 127 $$
+
+---
+
+**How does two's complement apply to real-world computation?**
+
+| Kotlin type | Bits |           Minimum          |          Maximum          |
+|:-----------:|:----:|:--------------------------:|:-------------------------:|
+| Byte        | 8    | -128                       | 127                       |
+| Short       | 16   | -32,768                    | 32,767                    |
+| Int         | 32   | -2,147,483,648             | 2,147,483,647             |
+| Long        | 64   | -9,223,372,036,854,775,808 | 9,223,372,036,854,775,807 |
+
+---
+
 # Shift right
 
 * Suppose that we have an 8-bit binary number: 0001 1000
+
+| Positions | 4  | 3 | 2 | 1 | 0 |
+|-----------|----|---|---|---|---|
+| Decimal   | 16 | 8 | 4 | 2 | 1 |
+| Binary    | 1  | 1 | 0 | 0 | 0 |
+
 * In decimal, it is 16 + 8 = 24.
 * Now, we shift it right by 2 positions:
 
@@ -624,6 +759,85 @@ $24 \div 2^2 = 6$
 
 ## shr: Arithmetic (Signed) right shift
 
+Original: 1111 0000
 
+* The leftmost bit is `1`.
+* It indicates a negative number in signed two's complement representation.
+
+```markdown
+
+11110000
+  shr 2
+--------
+11111100
+
+```
+
+* The leftmost bit is copied to preserve the negative sign.
+* Result:
+
+```markdown
+
+11111100 = -4
+
+```
 
 ## ushr: Unsigned (Logical) shift right
+
+```markdown
+
+11110000
+ ushr 2
+--------
+00111100
+
+```
+
+* Zeros enter from the left.
+* Result:
+
+```markdown
+
+00111100 = 60
+
+```
+
+| Operator | Resulting bits | Signed interpretation |
+|:--------:|:--------------:|:---------------------:|
+| shr 2    | 11111100       | -4                    |
+| ushr 2   | 00111100       | 60                    |
+
+* `shr` fills with 1.
+* `ushr` fills with 0.
+
+---
+
+**Social network distance: Vertices and Distance**
+
+
+```markdown
+
+Bit 63                              Bit 0
++---+--------------------------------+--------------------+
+| 0 |          Distance              |   Vertex index     |
++---+--------------------------------+--------------------+
+
+```
+
+* We deliberately keep the bit 63 equal to zero.
+* Because it is a signed bit.
+* If the bit 63 becomes `1`, the packed value becomes negative.
+* A negative packed value could interfere with the ordinary numerical ordering of our priority queue.
+* Therefore, we ensure that:
+* Distance fits in the available 43 bits.
+* Vertex fits in the available 20 bits.
+* Bit 63 remains zero.
+
+---
+
+| Operator |            Full name            | What happens to leftmost positions? |
+|:--------:|:-------------------------------:|:-----------------------------------:|
+| shr      | Signed (arithmetic) right shift | Copies the original sign bit        |
+| ushr     | Unsigned (logical) right shift  | Always fills with zeros             |
+
+* The difference matters because we may want to keep the positive number positive, and the negative number negative.
