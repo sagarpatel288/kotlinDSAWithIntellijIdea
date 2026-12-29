@@ -483,26 +483,6 @@ x shl n // It is generally equivalent to: x * 2^n when overflow/sign issues do n
 
 ---
 
-# shl and or
-
-* `shl` opens empty slots and `or` fills them.
-* For example:
-
-```markdown
-
-
-
-```
-
-
-* Decoding: 
-  * Shift right to see the floor, mask to see the room.
-  * `ushr  20` and `and 0xFFFFF`.
-
----
-
----
-
 # Mask
 
 * A bit is the smallest unit in the binary.
@@ -753,7 +733,7 @@ After:  0000 0110
 * The two rightmost bits are discarded, and two zeros enter from the left.
 * The result is:
 
-$24 \div 2^2 = 6$
+$$24 \div 2^2 = 6$$
 
 * This is the basic idea of a right shift.
 
@@ -841,3 +821,218 @@ Bit 63                              Bit 0
 | ushr     | Unsigned (logical) right shift  | Always fills with zeros             |
 
 * The difference matters because we may want to keep the positive number positive, and the negative number negative.
+
+---
+
+# shl and or
+
+* `shl` opens empty slots and `or` fills them.
+* For example:
+* Suppose that the decimal distance is `3` and decimal vertex is `5`.
+* Now, we want to reserve the lower 4 bits for a vertex, and put the distance above them at higher bit positions.
+
+
+```markdown
+
+Bit positions:
+
+       Distance       Vertex
+    7  6  5  4 | 3  2  1  0
+   -------------------------
+    ?  ?  ?  ? | ?  ?  ?  ?
+
+```
+
+* Now, the binary representation of the decimal distance `3` and decimal vertex `5` are:
+
+```markdown
+
+Distance = 3 = 0011
+
+Vertex   = 5 = 0101
+
+```
+
+* We want distance to occupy the lower bits 4-7, not bits 0-3.
+* So first, we need to move the distance to the left.
+
+```kotlin
+
+val shiftedDistance = 3 shl 4
+
+```
+
+```markdown
+
+Before shifting
+0000 0011
+Decimal 3
+
+After shifting left by 4
+0011 0000
+Decimal 48
+
+The original bits moved four positions to the left. Four zero positions appeared on the right.
+
+```
+
+* In Kotlin:
+
+```kotlin
+
+val shiftedDistance = 3 shl 4
+
+```
+
+* The rule is:
+
+> If the lower N bits belong to one value, shift the other value left by N positions to place it above them.
+> In other words, we shift the value to the left by the positions the other value will require.
+> For example, if the value at the lower bit positions require 20 bits, we shift the value left by 20 bits.
+
+* Once we shift the value to the left, we get space to fit (allocate) another value.
+* How do we fit the other value at these lower bit positions?
+* We use the `or` operator.
+
+```markdown
+
+Shifted distance = 00110000
+Vertex           = 00000101
+
+```
+
+* We want to combine them into one number.
+* So, we use bitwise `or`.
+* In Kotlin:
+
+```kotlin
+
+val packed = shiftedDistance or vertex
+
+```
+
+* So, it becomes:
+
+```markdown
+
+Shifted distance: 00110000
+Vertex:           00000101
+                  ---------
+OR result:        00110101
+
+```
+
+* Distance occupies the upper section (bit positions).
+* Vertex occupies the lower section (bit positions).
+* And there is no conflicts (overlapping) between their 1-bits.
+* And, the packed value becomes:
+
+```markdown
+
+Distance = 3
+Vertex   = 5
+
+Packed   = 53
+
+```
+
+---
+
+**How do we unpack the value?**
+
+* The packed value is:
+
+```markdown
+
+Packed = 00110101
+
+```
+
+* We want to recover:
+
+```markdown
+
+Distance = 3
+Vertex   = 5
+
+```
+
+* We use two different extraction operations.
+* We know the partition.
+* We know that the upper (first) 4 bits represent the distance.
+* And we know that the lower (last) 4 bits represent the vertex.
+* Hence, we create a mask accordingly.
+* For example, to extract the lower 4 bits (vertex), we use the mask:
+
+```markdown
+
+Mask = 00001111
+
+```
+
+* And then we use the bitwise `and` operator:
+
+```kotlin
+
+val vertex = packed and vertexMask
+
+```
+
+* It gives:
+
+```markdown
+
+Packed: 00110101
+Mask:   00001111
+        --------
+AND:    00000101 = Which is decimal 5, the vertex  value! We extracted the vertex from the packed value! 
+
+```
+
+**How do we extract the distance?**
+
+* To extract the distance (upper bits), we use `ushr`.
+* The original packed value is:
+
+```markdown
+
+00110101
+
+```
+
+* Earlier, we shifted the distance by 4.
+* Now, to recover (extract) the distance, we shift it to the right side by 4.
+* But, we use `ushr` instead of `shr`.
+
+```kotlin
+
+val distance = packed ushr 4
+
+```
+
+```markdown
+
+Before (The packed value is):
+
+00110101
+
+Shift right by 4:
+
+00000011 = Which is 3, that is the distance value! We extracted (recovered) the distance!
+
+```
+
+---
+
+So, the process becomes:
+
+* Shift left by the bit positions we need the other value to fit in: (shifted = distance shl 20).
+* Fit in the other value: (packed = shifted or vertex)
+* We create a mask to extract the vertex.
+* The mask will have as many `1`s as the total bits of the vertex (the entity that we want to extract).
+* For example, if the total bits of the vertex is `4`, then the mask size will be `4`, and each bit will be `1` only.
+* If the total bits of the vertex is `20`, then the mask size will be `20`, and each bit will be `1` only.
+* Extract the vertex: (vertex = packed and mask)
+* Extract the distance: (distance = packed ushr 20) // Assumes that the vertex occupies lower 20 bit positions.
+
+---
