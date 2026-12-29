@@ -916,9 +916,9 @@ val packed = shiftedDistance or vertex
 ```markdown
 
 Shifted distance: 00110000
-Vertex:           00000101
+or Vertex:        00000101
                   ---------
-OR result:        00110101
+Result:           00110101
 
 ```
 
@@ -982,10 +982,10 @@ val vertex = packed and vertexMask
 
 ```markdown
 
-Packed: 00110101
-Mask:   00001111
-        --------
-AND:    00000101 = Which is decimal 5, the vertex  value! We extracted the vertex from the packed value! 
+Packed:     00110101
+and Mask:   00001111
+            --------
+Result:     00000101 = Which is decimal 5, the vertex  value! We extracted the vertex from the packed value! 
 
 ```
 
@@ -1028,7 +1028,7 @@ So, the process becomes:
 
 * Shift left by the bit positions we need the other value to fit in: (shifted = distance shl 20).
 * Fit in the other value: (packed = shifted or vertex)
-* We create a mask to extract the vertex.
+* We create a mask to extract the vertex (1-bits).
 * The mask will have as many `1`s as the total bits of the vertex (the entity that we want to extract).
 * For example, if the total bits of the vertex is `4`, then the mask size will be `4`, and each bit will be `1` only.
 * If the total bits of the vertex is `20`, then the mask size will be `20`, and each bit will be `1` only.
