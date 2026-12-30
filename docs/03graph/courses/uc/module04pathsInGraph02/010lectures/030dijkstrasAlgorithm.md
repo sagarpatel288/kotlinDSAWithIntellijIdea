@@ -34,7 +34,8 @@
 
 ![Dijkstras Algorithm Initial.webp](../../../../../../assets/images/03graph/courses/uc/module04pathsInGraph02/03dijkstrasAlgorithm/005DijkstrasAlgorithmInitial.webp)
 
-* Before you actually start the journey, you mark the distance of each place as infinite or MAX. 
+* Before you actually start the journey, you mark the distance of each place as infinite or MAX.
+* It indicates that currently, at this moment, we don't know the distance of any destination from the source.
 * However, we know one value: 
 * From the palace to the palace = From the source A to the source A = 0.
 * So, the table becomes:
@@ -53,7 +54,8 @@
 * Your plan is that you would travel through all the outgoing paths from your current place.
 * You calculate the distance along the way while traveling.
 * If you find that the distance is shorter than what is in the table, you update the distance.
-* And you would always follow the shortest known path.
+* We inspect all the outgoing edges (roads) of the current place.
+* And then, we would always follow the shortest known path to explore the next place.
 * For example:
 
 ![Dijkstras Algorithm Progress.webp](../../../../../../assets/images/03graph/courses/uc/module04pathsInGraph02/03dijkstrasAlgorithm/007DijkstrasAlgorithmProgress.webp)
