@@ -73,8 +73,9 @@
 * You find that the distance is 1, but it is MAX in the table.
 * So, you update the distance.
 * It concludes that the shortest known distance from A to C is 1.
-* Then, you follow the shortest known path.
-* So, you select and explore C first compared to B, because it is closer (shortest known path) to the source compared to B.
+* A → B is 4, and A → C is 1.
+* We follow the shortest known path.
+* So, we select and explore C first compared to B, because it is closer (shortest known path) to the source compared to B.
 * Now, you repeat the same process for the node C as well.
 ---
 
